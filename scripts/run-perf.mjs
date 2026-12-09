@@ -2,6 +2,8 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const smoke = args.includes('--smoke');
@@ -17,7 +19,9 @@ mkdirSync('reports/k6', { recursive: true });
 
 async function seed() {
   const m = await import('node:child_process');
-  m.execFileSync('pnpm', ['exec', 'tsx', '-e', "import('./tests/performance/seed.ts').then(async (m) => console.log(JSON.stringify(await m.seedPerf())))"], { stdio: 'inherit' });
+  // tsx is a dependency of the API workspace only, so run it from there (not from the repo root, where CI has no tsx).
+  const seedFile = pathToFileURL(resolve('tests/performance/seed.ts')).href;
+  m.execFileSync('pnpm', ['--filter', '@taskflow/api', 'exec', 'tsx', '-e', `import(${JSON.stringify(seedFile)}).then(async (m) => console.log(JSON.stringify(await m.seedPerf())))`], { stdio: 'inherit' });
 }
 
 async function waitHealth() {
