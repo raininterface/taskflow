@@ -62,7 +62,7 @@ function StatusSummary({ d }: { d: DashboardDto }) {
     <section aria-label="Task status" className="overflow-hidden rounded-lg border border-line bg-white/[0.015]">
       <div className="-mb-px -mr-px grid grid-cols-5 max-lg:grid-cols-3 max-sm:grid-cols-2">
         {STATUSES.map((s: Status) => (
-          <Link key={s} to={`/tasks?status=${s}`} className="t-hover flex flex-col gap-2.5 border-b border-r border-line px-4 py-4 hover:bg-hover" data-testid={`count-${s}`}>
+          <Link key={s} to={`/tasks?status=${s}`} className="t-hover flex flex-col gap-2.5 border-b border-r border-line px-4 py-4 hover:bg-hover max-sm:last:col-span-2 max-sm:max-lg:last:col-span-2" data-testid={`count-${s}`}>
             <span className="flex items-center gap-2 text-xs text-fg-2"><PixelMark pattern={s} size={14} color={STATUS_COLOR[s]} showInactive={false} />{STATUS_LABEL[s]}</span>
             <span className="tnum text-[28px] font-medium leading-none tracking-tight" aria-label={`${d.counts[s]} ${STATUS_LABEL[s]}`}>{d.counts[s]}</span>
           </Link>

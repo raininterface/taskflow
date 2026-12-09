@@ -51,7 +51,7 @@ export function FilterBar({ values, setFilter, q, setQ, active, clear, members, 
 }) {
   const t = (s: string) => <span>{s}</span>;
   return (
-    <div role="search" aria-label="Filter tasks" className="mb-4 flex flex-wrap items-center gap-2">
+    <div role="search" aria-label="Filter tasks" className="mb-4 flex items-center gap-2 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 max-md:[scrollbar-width:none] md:flex-wrap [&>*]:shrink-0">
       <MultiFilter label="Status" icon={<Filter size={13} aria-hidden="true" />} selected={values.status} onChange={(v) => setFilter('status', v)}
         options={STATUSES.map((s) => ({ value: s, text: STATUS_LABEL[s], label: <StatusIcon status={s} size={14} withLabel /> }))} />
       <MultiFilter label="Priority" selected={values.priority} onChange={(v) => setFilter('priority', v)}

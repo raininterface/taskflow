@@ -111,7 +111,7 @@ export function ProjectPage() {
             <ProjectMarker id={p.id} name={p.name} size={32} />
             <div className="min-w-0">
               <h1 className="truncate text-2xl font-semibold leading-tight tracking-tight">{p.name}</h1>
-              <p className="mt-0.5 truncate text-[13px] text-fg-2">{p.taskCount} task{p.taskCount === 1 ? '' : 's'} · {p.memberCount} member{p.memberCount === 1 ? '' : 's'}{p.description ? ` · ${p.description}` : ''}</p>
+              <p className="mt-0.5 truncate text-[13px] text-fg-2">{p.taskCount} task{p.taskCount === 1 ? '' : 's'} · {p.memberCount} member{p.memberCount === 1 ? '' : 's'}</p>
             </div>
           </div>
         }
