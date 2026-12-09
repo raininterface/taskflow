@@ -1,39 +1,41 @@
-# Defect register
+# Registre des anomalies
 
-| ID | Severity | Found by | Title | Status |
+Criticité : bloquant (empêche la livraison), majeur (fonction dégradée ou accessibilité), mineur (gêne limitée).
+
+| ID | Criticité | Détectée par | Titre | Statut |
 |---|---|---|---|---|
-| DEF-001 | mineur | S-11 (first execution) | Search treats % and _ as LIKE wildcards | Fixed |
-| DEF-002 | majeur | E-12 (first execution) | Focus not restored after closing the task overlay on narrow viewports | Fixed |
-| DEF-003 | mineur | P-03 smoke (first execution, test-tooling defect) | k6 sessions lost between iterations | Fixed |
-| DEF-004 | mineur | P-01 (first full campaign: 99% failures) | Login rejected with 403 when a session cookie is already present | Fixed |
-| DEF-005 | mineur | Manual responsive inspection at 390 px (scrollWidth 584 > 390) | Global horizontal scroll on the mobile Board | Fixed |
+| DEF-001 | mineur | S-11 (première exécution) | La recherche traite % et _ comme des jokers LIKE | Corrigée |
+| DEF-002 | majeur | E-12 (première exécution) | Le focus n'est pas restitué à la fermeture du panneau de tâche sur écran étroit | Corrigée |
+| DEF-003 | mineur | Smoke P-03 (première exécution, défaut d'outillage de test) | k6 perd les sessions entre les itérations | Corrigée |
+| DEF-004 | mineur | P-01 (première campagne complète : 99 % d'échecs) | Connexion refusée (403) quand un cookie de session est déjà présent | Corrigée |
+| DEF-005 | mineur | Inspection responsive manuelle à 390 px (scrollWidth 584 > 390) | Défilement horizontal global sur le Board mobile | Corrigée |
 
-### DEF-001 — Search treats % and _ as LIKE wildcards
+### DEF-001 — La recherche traite % et _ comme des jokers LIKE
 
-GET /tasks?search=% returned every accessible task: Prisma `contains` forwards % and _ to the SQL LIKE pattern. Membership scoping was not affected (no data of other projects leaked).
+GET /tasks?search=% renvoyait toutes les tâches accessibles : l'opérateur `contains` de Prisma transmet % et _ au motif SQL LIKE. Le cloisonnement par projet n'était pas touché (aucune donnée d'un autre projet exposée).
 
-**Resolution:** Wildcards and backslash are escaped in apps/api/src/modules/tasks/filters.ts (escapeLike). S-11 now asserts that '%', '_' and '\' match nothing.
+**Correction :** Les jokers et la barre oblique inverse sont échappés dans apps/api/src/modules/tasks/filters.ts (escapeLike). S-11 vérifie désormais que '%', '_' et '\' ne correspondent à rien.
 
-### DEF-002 — Focus not restored after closing the task overlay on narrow viewports
+### DEF-002 — Le focus n'est pas restitué à la fermeture du panneau de tâche sur écran étroit
 
-On viewports < 1280 px the detail opens as a Radix dialog; closing it left the focus on <body> instead of returning to the card/row link, breaking keyboard flow.
+Sous 1280 px, le détail s'ouvre dans une boîte de dialogue Radix ; à la fermeture, le focus restait sur <body> au lieu de revenir au lien de la carte ou de la ligne, ce qui cassait la navigation au clavier.
 
-**Resolution:** TaskPanel handles onCloseAutoFocus and focuses the opener ([data-task-link]). E-12 asserts focus restoration.
+**Correction :** TaskPanel gère onCloseAutoFocus et redonne le focus à l'élément d'ouverture ([data-task-link]). E-12 vérifie la restitution du focus.
 
-### DEF-003 — k6 sessions lost between iterations
+### DEF-003 — k6 perd les sessions entre les itérations
 
-k6 resets the cookie jar every iteration, so 99.9% of requests returned 401 after the setup iteration.
+k6 réinitialise le stockage des cookies à chaque itération : 99,9 % des requêtes renvoyaient 401 après l'itération d'initialisation.
 
-**Resolution:** `noCookiesReset: true` in tests/performance/taskflow.k6.js. Not a product defect.
+**Correction :** `noCookiesReset: true` dans tests/performance/taskflow.k6.js. Ce n'était pas un défaut du produit.
 
-### DEF-004 — Login rejected with 403 when a session cookie is already present
+### DEF-004 — Connexion refusée (403) quand un cookie de session est déjà présent
 
-csrfProtection required X-CSRF-Token on every authenticated mutation, including POST /auth/login. A client that still held a session cookie (second tab, expired UI state, k6 VU) could not sign in again; the web client sends no CSRF token for login.
+csrfProtection exigeait X-CSRF-Token sur toute modification authentifiée, y compris POST /auth/login. Un client qui détenait encore un cookie de session (second onglet, état d'interface expiré, utilisateur virtuel k6) ne pouvait plus se reconnecter ; le client web n'envoie pas de jeton CSRF pour la connexion.
 
-**Resolution:** /auth/login and /auth/register are exempt from the token check (Origin verification still applies, S-07 covers a foreign Origin on login). Regression covered by P-01 and S-07.
+**Correction :** /auth/login et /auth/register sont exemptées du contrôle du jeton (la vérification de l'origine reste appliquée ; S-07 couvre une origine étrangère sur la connexion). Régression couverte par P-01 et S-07.
 
-### DEF-005 — Global horizontal scroll on the mobile Board
+### DEF-005 — Défilement horizontal global sur le Board mobile
 
-Screen-reader-only text inside the horizontally scrollable board escaped the scroll container (absolute positioning without a positioned ancestor), widening the page.
+Un texte réservé aux lecteurs d'écran, placé dans le tableau à défilement horizontal, sortait de son conteneur (positionnement absolu sans ancêtre positionné) et élargissait la page.
 
-**Resolution:** The board grid is now `relative`. Regression test: mobile board has no global horizontal overflow (tests/e2e/mobile.spec.ts).
+**Correction :** La grille du tableau est maintenant `relative`. Test de non-régression : le Board mobile n'a pas de débordement horizontal global (tests/e2e/mobile.spec.ts).

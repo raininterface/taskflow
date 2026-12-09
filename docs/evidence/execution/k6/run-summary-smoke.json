@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-09T15:32:39.929Z",
+  "smoke": true,
+  "results": [
+    {
+      "id": "P-01",
+      "exitCode": 99,
+      "thresholdsPassed": false,
+      "verified": null
+    },
+    {
+      "id": "P-02",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-03",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-06",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-08",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    }
+  ]
+}

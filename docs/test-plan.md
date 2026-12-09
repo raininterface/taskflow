@@ -6,7 +6,7 @@ Cinq catégories, 60 cas distincts (objectif du sujet : 4 catégories × 10 mini
 
 | Catégorie | Outil | Isolation et preuve |
 |---|---|---|
-| Unitaires | Vitest | Fonctions pures de `packages/shared`, sans I/O ; JUnit `reports/junit/unit.xml` |
+| Unitaires | Vitest | Fonctions pures de `packages/shared`, sans I/O ; JUnit versionné dans `docs/evidence/execution/junit/vitest.xml` |
 | Intégration | Vitest + Supertest | API réelle + PostgreSQL de test migrée ; TRUNCATE + fixtures avant chaque test ; JUnit |
 | Sécurité | Vitest + Supertest | Sessions réelles de 4 rôles ; assertions négatives + état DB inchangé ; JUnit |
 | E2E | Playwright | Application complète, base de test, horloge figée, 1 worker ; rapport HTML, traces/captures en échec, JUnit |

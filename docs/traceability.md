@@ -1,8 +1,8 @@
-# Requirement traceability matrix
+# Matrice de traçabilité des exigences
 
-Generated 2026-12-09T15:12:35.611Z, commit 79ebe77.
+Générée le 2026-12-09T15:43:50.648Z, commit 6026b07. Chaque exigence de la spécification est reliée aux cas qui la vérifient.
 
-| Requirement | Test cases | Passed / total |
+| Exigence | Cas de test | Réussis / total |
 |---|---|---|
 | AUTH-01 | U-01, U-02, U-03, I-01, I-02, E-01 | 6 / 6 |
 | AUTH-02 | E-02, E-03, P-01, S-08, S-12 | 5 / 5 |
@@ -16,6 +16,6 @@ Generated 2026-12-09T15:12:35.611Z, commit 79ebe77.
 | DASH-01 | U-10, U-11, I-11, P-06 | 4 / 4 |
 | UX-01 | E-12 | 1 / 1 |
 | SEC-01 | S-01, S-02, S-03, S-07, S-09, S-10, S-11 | 7 / 7 |
-| QA-01 | — (see note) | n/a |
+| QA-01 | — (voir note) | n/a |
 
-Note: QA-01 (test strategy) is satisfied by the catalog itself (5 categories, 60 cases). UX-01 is additionally covered by manual responsive inspection recorded in the quality report.
+Note : QA-01 (stratégie de test) est satisfaite par le catalogue lui-même (5 catégories, 60 cas). UX-01 est en plus couverte par une inspection responsive manuelle (captures dans `docs/evidence/redesign/`).

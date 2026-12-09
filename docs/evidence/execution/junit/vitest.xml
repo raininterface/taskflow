@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="58" failures="0" errors="0" time="4.482105448">
+    <testsuite name="tests/integration/auth-projects.test.ts" timestamp="2026-12-09T15:11:46.908Z" hostname="MSI" tests="9" failures="0" errors="0" skipped="0" time="1.066561163">
+        <testcase classname="tests/integration/auth-projects.test.ts" name="AUTH &gt; I-01 register persists the user with an Argon2id hash different from the password" time="0.271375998">
+        </testcase>
+        <testcase classname="tests/integration/auth-projects.test.ts" name="AUTH &gt; I-02 a duplicate email (after normalization) returns 409 and leaves one row" time="0.126456247">
+        </testcase>
+        <testcase classname="tests/integration/auth-projects.test.ts" name="AUTH &gt; I-03 profile update is persisted and readable" time="0.087454077">
+        </testcase>
+        <testcase classname="tests/integration/auth-projects.test.ts" name="PROJ / TEAM &gt; I-04 creating a project makes the creator ADMIN" time="0.080383615">
+        </testcase>
+        <testcase classname="tests/integration/auth-projects.test.ts" name="PROJ / TEAM &gt; I-05 project update is persisted and visible" time="0.072015875">
+        </testcase>
+        <testcase classname="tests/integration/auth-projects.test.ts" name="PROJ / TEAM &gt; I-06 adding an existing user creates a membership; a duplicate returns 409" time="0.081505803">
+        </testcase>
+        <testcase classname="tests/integration/auth-projects.test.ts" name="PROJ / TEAM &gt; I-07 assigning a project member is persisted" time="0.09402064">
+        </testcase>
+        <testcase classname="tests/integration/auth-projects.test.ts" name="PROJ / TEAM &gt; I-12 deleting a project cascades to tasks, members and activity with no orphans" time="0.086619562">
+        </testcase>
+        <testcase classname="tests/integration/auth-projects.test.ts" name="sessions &gt; login sets an HttpOnly cookie and logout removes the server session" time="0.039341287">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/openapi.test.ts" timestamp="2026-12-09T15:11:46.916Z" hostname="MSI" tests="2" failures="0" errors="0" skipped="0" time="0.200347805">
+        <testcase classname="tests/integration/openapi.test.ts" name="OpenAPI contract consistency &gt; is an OpenAPI 3.1 document and is served by the API" time="0.047986943">
+        </testcase>
+        <testcase classname="tests/integration/openapi.test.ts" name="OpenAPI contract consistency &gt; every documented operation is routed by the API and answers with a documented status" time="0.146646816">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/robustness.test.ts" timestamp="2026-12-09T15:11:46.918Z" hostname="MSI" tests="12" failures="0" errors="0" skipped="0" time="1.109515063">
+        <testcase classname="tests/integration/robustness.test.ts" name="error envelope and transport &gt; returns 400 for invalid JSON and 413 for oversized bodies" time="0.253026439">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="error envelope and transport &gt; returns the JSON 404 envelope for unknown routes and 422 with field errors" time="0.050603359">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="error envelope and transport &gt; health reports ok" time="0.043916889">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="sessions &gt; rejects and deletes an expired session; renews a session older than 24h (sliding expiration)" time="0.09515193">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="sessions &gt; allows signing in again while a session cookie is present (no CSRF token needed for login)" time="0.061019956">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="projects, members and tasks edge cases &gt; lists projects with pagination and counts" time="0.071434767">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="projects, members and tasks edge cases &gt; returns 404 for malformed ids and unknown members" time="0.082631646">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="projects, members and tasks edge cases &gt; promotes a member to admin, then the former sole admin may be demoted" time="0.084758672">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="projects, members and tasks edge cases &gt; lets a plain member leave a project and unassigns their tasks" time="0.062577561">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="projects, members and tasks edge cases &gt; updates every task field, de-duplicates labels and logs priority and assignee events" time="0.129318643">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="projects, members and tasks edge cases &gt; rejects task creation outside accessible projects, with invalid data, and supports filters by assignee none and uuid" time="0.099088094">
+        </testcase>
+        <testcase classname="tests/integration/robustness.test.ts" name="projects, members and tasks edge cases &gt; rejects profile updates without fields and with invalid values" time="0.069885777">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/tasks.test.ts" timestamp="2026-12-09T15:11:46.922Z" hostname="MSI" tests="4" failures="0" errors="0" skipped="0" time="0.786156824">
+        <testcase classname="tests/integration/tasks.test.ts" name="TASK &gt; I-08 creates a task with defaults and no description" time="0.346972395">
+        </testcase>
+        <testcase classname="tests/integration/tasks.test.ts" name="TASK &gt; I-09 status patch updates updatedAt and logs one event; a no-op logs nothing" time="0.112728615">
+        </testcase>
+        <testcase classname="tests/integration/tasks.test.ts" name="TASK &gt; I-10 combined filters return the exact expected set" time="0.198634868">
+        </testcase>
+        <testcase classname="tests/integration/tasks.test.ts" name="TASK &gt; I-11 dashboard aggregates are recomputed after a mutation and exclude other projects" time="0.120282494">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/security.test.ts" timestamp="2026-12-09T15:11:46.924Z" hostname="MSI" tests="12" failures="0" errors="0" skipped="0" time="1.278006454">
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 isolation and authentication &gt; S-01 GET /tasks without a session returns 401" time="0.256442343">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 isolation and authentication &gt; S-02 an outsider reading another project task gets 404 with no data leak" time="0.145862047">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 isolation and authentication &gt; S-03 an outsider cannot PATCH or DELETE another project task; DB unchanged" time="0.092621361">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 isolation and authentication &gt; S-11 injection payloads in search and params do not bypass filters or membership" time="0.121117622">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="TEAM authorization &gt; S-04 a plain member cannot add or remove members (403)" time="0.086181685">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="TEAM authorization &gt; S-05 assigning to a non-member returns 422 and leaves the DB unchanged" time="0.067132798">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="TEAM authorization &gt; S-06 the last admin cannot be demoted or removed (409); removing a member unassigns their tasks" time="0.087759755">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 sessions and transport &gt; S-07 mutations without CSRF token or with a foreign Origin return 403" time="0.065914677">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 sessions and transport &gt; S-08 replaying the cookie after logout returns 401" time="0.057994013">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 sessions and transport &gt; S-09 production cookie is HttpOnly, SameSite=Lax, Secure; DTOs leak no hash or token" time="0.101192083">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 sessions and transport &gt; S-10 a stored XSS payload is returned verbatim as JSON text, never as HTML" time="0.076361684">
+        </testcase>
+        <testcase classname="tests/security/security.test.ts" name="SEC-01 sessions and transport &gt; S-12 excessive login attempts return 429 and errors do not reveal whether the account exists" time="0.113981026">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config.test.ts" timestamp="2026-12-09T15:11:46.928Z" hostname="MSI" tests="4" failures="0" errors="0" skipped="0" time="0.00770456">
+        <testcase classname="tests/unit/config.test.ts" name="configuration safety &gt; uses safe development defaults" time="0.003426114">
+        </testcase>
+        <testcase classname="tests/unit/config.test.ts" name="configuration safety &gt; enables Secure cookies in production and requires DATABASE_URL" time="0.001046157">
+        </testcase>
+        <testcase classname="tests/unit/config.test.ts" name="configuration safety &gt; refuses a test database equal to the dev database" time="0.000425304">
+        </testcase>
+        <testcase classname="tests/unit/config.test.ts" name="configuration safety &gt; reads rate limit overrides from the environment" time="0.000317905">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/domain.test.ts" timestamp="2026-12-09T15:11:46.930Z" hostname="MSI" tests="8" failures="0" errors="0" skipped="0" time="0.021487981">
+        <testcase classname="tests/unit/domain.test.ts" name="TASK-02 overdue rule &gt; U-07 an unfinished task due yesterday is overdue" time="0.00235626">
+        </testcase>
+        <testcase classname="tests/unit/domain.test.ts" name="TASK-02 overdue rule &gt; U-08 a task due today is not overdue" time="0.000279445">
+        </testcase>
+        <testcase classname="tests/unit/domain.test.ts" name="TASK-02 overdue rule &gt; U-09 DONE or undated tasks are never overdue" time="0.000146872">
+        </testcase>
+        <testcase classname="tests/unit/domain.test.ts" name="TASK-02 overdue rule &gt; uses the Europe/Paris calendar day, not UTC" time="0.013765168">
+        </testcase>
+        <testcase classname="tests/unit/domain.test.ts" name="DASH-01 dashboard rules &gt; U-10 due-soon window includes today+7 and excludes today+8" time="0.00056235">
+        </testcase>
+        <testcase classname="tests/unit/domain.test.ts" name="DASH-01 dashboard rules &gt; U-11 aggregates every workflow status" time="0.000889997">
+        </testcase>
+        <testcase classname="tests/unit/domain.test.ts" name="SEARCH-01 filters &gt; U-12 ANDs families, ORs values and normalizes the search term" time="0.000520074">
+        </testcase>
+        <testcase classname="tests/unit/domain.test.ts" name="TEAM-01 permission matrix &gt; U-13 admin, member and outsider permissions" time="0.000493227">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/validation.test.ts" timestamp="2026-12-09T15:11:46.933Z" hostname="MSI" tests="7" failures="0" errors="0" skipped="0" time="0.012325598">
+        <testcase classname="tests/unit/validation.test.ts" name="AUTH-01 validation &gt; U-01 rejects an invalid email" time="0.005237974">
+        </testcase>
+        <testcase classname="tests/unit/validation.test.ts" name="AUTH-01 validation &gt; U-02 trims and lower-cases the email" time="0.00035912">
+        </testcase>
+        <testcase classname="tests/unit/validation.test.ts" name="AUTH-01 validation &gt; U-03 enforces password length 12..128" time="0.00031577">
+        </testcase>
+        <testcase classname="tests/unit/validation.test.ts" name="TASK-01 validation &gt; U-04 rejects a blank title after trim" time="0.000243393">
+        </testcase>
+        <testcase classname="tests/unit/validation.test.ts" name="TASK-01 validation &gt; U-05 accepts a 120-char title and rejects 121" time="0.000177083">
+        </testcase>
+        <testcase classname="tests/unit/validation.test.ts" name="TASK-01 validation &gt; U-06 rejects status and priority outside the enums" time="0.00200277">
+        </testcase>
+        <testcase classname="tests/unit/validation.test.ts" name="TASK-01 validation &gt; U-14 normalizes labels, enforces uniqueness and limits" time="0.001824053">
+        </testcase>
+    </testsuite>
+</testsuites>

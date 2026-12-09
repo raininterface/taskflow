@@ -1,0 +1,70 @@
+{
+  "at": "2026-12-09T11:43:06.625Z",
+  "smoke": false,
+  "results": [
+    {
+      "id": "P-01",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-02",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-03",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-04",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-05",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-06",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-07",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": {
+        "expected": 2827,
+        "actual": 2827,
+        "ok": true
+      }
+    },
+    {
+      "id": "P-08",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-09",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    },
+    {
+      "id": "P-10",
+      "exitCode": 0,
+      "thresholdsPassed": true,
+      "verified": null
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<testsuites id="" name="" tests="20" failures="0" skipped="0" errors="0" time="44.988515">
+<testsuite name="a11y.spec.ts" timestamp="2026-12-09T15:11:55.763Z" hostname="desktop" tests="6" failures="0" skipped="0" time="14.106" errors="0">
+<testcase name="a11y: overview has no serious or critical axe violations" classname="a11y.spec.ts" time="2.457">
+</testcase>
+<testcase name="a11y: list has no serious or critical axe violations" classname="a11y.spec.ts" time="2.461">
+</testcase>
+<testcase name="a11y: team has no serious or critical axe violations" classname="a11y.spec.ts" time="1.899">
+</testcase>
+<testcase name="a11y: settings has no serious or critical axe violations" classname="a11y.spec.ts" time="1.958">
+</testcase>
+<testcase name="a11y: projects has no serious or critical axe violations" classname="a11y.spec.ts" time="1.942">
+</testcase>
+<testcase name="a11y: board with detail panel and sign-in page" classname="a11y.spec.ts" time="3.389">
+</testcase>
+</testsuite>
+<testsuite name="auth.spec.ts" timestamp="2026-12-09T15:11:55.763Z" hostname="desktop" tests="4" failures="0" skipped="0" time="4.894" errors="0">
+<testcase name="AUTH › E-01 sign up through the UI then reach private pages" classname="auth.spec.ts" time="1.603">
+</testcase>
+<testcase name="AUTH › client-side validation blocks a short password with an inline error" classname="auth.spec.ts" time="0.831">
+</testcase>
+<testcase name="AUTH › E-02 wrong credentials show a message and keep the login page" classname="auth.spec.ts" time="0.887">
+</testcase>
+<testcase name="AUTH › E-03 reload keeps the session, logout redirects and protects private routes" classname="auth.spec.ts" time="1.573">
+</testcase>
+</testsuite>
+<testsuite name="workspace.spec.ts" timestamp="2026-12-09T15:11:55.763Z" hostname="desktop" tests="8" failures="0" skipped="0" time="15.425" errors="0">
+<testcase name="PROJ / TEAM › E-04 create a project, find it in the navigation and open its board" classname="workspace.spec.ts" time="1.211">
+</testcase>
+<testcase name="PROJ / TEAM › E-05 an admin adds Bob by email and the list refreshes" classname="workspace.spec.ts" time="1.361">
+</testcase>
+<testcase name="TASK › E-06 the composer creates a task in the right column" classname="workspace.spec.ts" time="1.69">
+</testcase>
+<testcase name="TASK › E-07 assigning Bob from the detail panel persists and updates the avatar" classname="workspace.spec.ts" time="1.781">
+</testcase>
+<testcase name="TASK › E-08 drag and drop moves a task to In progress and survives a reload" classname="workspace.spec.ts" time="2.433">
+</testcase>
+<testcase name="TASK › E-09 a failing PATCH rolls the move back and shows an error" classname="workspace.spec.ts" time="1.834">
+</testcase>
+<testcase name="TASK › E-11 cancelling a delete keeps the task, confirming removes it and refreshes the dashboard" classname="workspace.spec.ts" time="3.116">
+</testcase>
+<testcase name="SEARCH › E-10 combined search and filters produce an empty state, then reset" classname="workspace.spec.ts" time="1.999">
+</testcase>
+</testsuite>
+<testsuite name="mobile.spec.ts" timestamp="2026-12-09T15:11:55.763Z" hostname="mobile" tests="2" failures="0" skipped="0" time="3.17" errors="0">
+<testcase name="UX › E-12 mobile: keyboard-operable status change without drag and drop, focus restored" classname="mobile.spec.ts" time="2.239">
+</testcase>
+<testcase name="mobile board scrolls inside its container without global horizontal overflow" classname="mobile.spec.ts" time="0.931">
+</testcase>
+</testsuite>
+</testsuites>
