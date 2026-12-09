@@ -5,6 +5,7 @@ import { PRIORITIES, STATUSES, DUE_FILTERS } from '@taskflow/shared';
 import { PRIORITY_LABEL, PriorityIcon, STATUS_LABEL, StatusIcon } from '../../components/pixel.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { SearchInput } from '../../components/ui/fields.tsx';
+import { useTriggerIsInside } from '../../components/ui/overlays.tsx';
 import type { FilterKey } from './useTaskFilters.ts';
 
 interface Opt { value: string; label: ReactNode; text: string }
@@ -12,24 +13,25 @@ interface Opt { value: string; label: ReactNode; text: string }
 function MultiFilter({ label, icon, options, selected, onChange }: {
   label: string; icon?: ReactNode; options: Opt[]; selected: string[]; onChange: (v: string[]) => void;
 }) {
+  const guard = useTriggerIsInside<HTMLDivElement>();
   return (
     <Dropdown.Root>
       <Dropdown.Trigger asChild>
         <button
           aria-label={`${label} filter${selected.length ? `, ${selected.length} selected` : ''}`}
-          className={`t-hover t-press inline-flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-xs hover:bg-hover ${selected.length ? 'border-focus/60 bg-focus/10 text-fg' : 'border-line-strong bg-raised text-fg'}`}
+          className={`t-press inline-flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-xs max-md:h-10 ${selected.length ? 'border-accent/50 bg-accent/10 text-fg' : 'border-line text-fg-2 hover:border-line-strong hover:text-fg'}`}
         >
-          {icon}{label}{selected.length > 0 && <span className="rounded-xs bg-selected px-1 text-[11px]">{selected.length}</span>}<ChevronDown size={13} aria-hidden="true" />
+          {icon}{label}{selected.length > 0 && <span className="tnum rounded-xs bg-white/10 px-1 text-[11px]">{selected.length}</span>}<ChevronDown size={13} aria-hidden="true" className="text-fg-3" />
         </button>
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content align="start" sideOffset={4} className="menu-anim z-[70] min-w-48 rounded-md border border-line-strong bg-raised p-1 shadow-xl">
+        <Dropdown.Content {...guard} align="start" sideOffset={6} className="menu-anim z-[70] min-w-48 rounded-md border border-line-strong bg-float p-1 shadow-float">
           {options.map((o) => (
             <Dropdown.CheckboxItem
               key={o.value} aria-label={o.text} checked={selected.includes(o.value)}
               onSelect={(e) => e.preventDefault()}
               onCheckedChange={(c) => onChange(c ? [...selected, o.value] : selected.filter((v) => v !== o.value))}
-              className="flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-[13px] outline-none data-[highlighted]:bg-selected"
+              className="flex min-h-8 cursor-default select-none items-center gap-2 rounded-sm px-2 text-[13px] outline-none data-[highlighted]:bg-selected max-md:min-h-11"
             >
               <span className="flex flex-1 items-center gap-2">{o.label}</span>
               <Dropdown.ItemIndicator><Check size={14} /></Dropdown.ItemIndicator>
@@ -61,12 +63,14 @@ export function FilterBar({ values, setFilter, q, setQ, active, clear, members, 
       )}
       <MultiFilter label="Due date" selected={values.due} onChange={(v) => setFilter('due', v)}
         options={DUE_FILTERS.map((d) => ({ value: d, text: DUE_LABEL[d]!, label: t(DUE_LABEL[d]!) }))} />
-      {projects && projects.length > 1 && (
+      {/* Always present on cross-project pages (even while projects load, or with a single project): appearing once
+          the project list arrives made the bar wrap and pushed the search box and the list down. */}
+      {projects && (
         <MultiFilter label="Project" selected={values.project} onChange={(v) => setFilter('project', v)}
           options={projects.map((p) => ({ value: p.id, text: p.name, label: t(p.name) }))} />
       )}
       {active > 0 && <Button variant="ghost" size="sm" onClick={clear}><X size={13} aria-hidden="true" />Clear filters</Button>}
-      <div className="ml-auto w-52 max-sm:w-full"><SearchInput value={q} onChange={setQ} /></div>
+      <div className="ml-auto w-56 max-sm:w-full"><SearchInput value={q} onChange={setQ} /></div>
     </div>
   );
 }

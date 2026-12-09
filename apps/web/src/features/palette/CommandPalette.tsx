@@ -52,8 +52,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="overlay-anim fixed inset-0 z-50 bg-black/60" />
-        <Dialog.Content aria-describedby={undefined} className="palette-anim fixed left-1/2 top-[14vh] z-50 w-[calc(100vw-24px)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border border-line-strong bg-surface shadow-2xl">
+        <Dialog.Overlay className="palette-anim fixed inset-0 z-50 bg-black/60" />
+        <Dialog.Content aria-describedby={undefined} className="palette-anim fixed left-1/2 top-[14vh] z-50 w-[calc(100vw-24px)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border border-line-strong bg-float shadow-float">
           <Dialog.Title className="sr-only">Command palette</Dialog.Title>
           <div className="flex items-center gap-2.5 border-b border-line px-4">
             <Search size={16} className="text-fg-3" aria-hidden="true" />
@@ -62,9 +62,9 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               aria-label="Search tasks and commands" placeholder="Search tasks or type a command…" value={q} onKeyDown={onKey}
               onChange={(e) => { setQ(e.target.value); setActive(0); }} className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-fg-3"
             />
-            <kbd className="rounded-xs border border-line-strong px-1.5 text-[11px] text-fg-3">Esc</kbd>
+            <kbd className="rounded-xs border border-line px-1.5 font-sans text-[11px] text-fg-3">Esc</kbd>
           </div>
-          <ul id={listId} role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-1.5 scroll-thin">
+          <ul id={listId} role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-2 scroll-thin [scrollbar-gutter:stable]">
             {commands.map((c, i) => (
               <li key={c.id} id={`${listId}-${c.id}`} role="option" aria-selected={i === active} onMouseMove={() => setActive(i)} onClick={c.run}
                 className={`flex cursor-default items-center gap-2.5 rounded-sm px-2.5 py-2 text-[13px] ${i === active ? 'bg-selected' : ''}`}>

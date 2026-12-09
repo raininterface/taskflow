@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import type { Location } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
-import { Calendar, ChevronDown, Link2, MoreHorizontal, Pencil, Trash2, X } from 'lucide-react';
+import { Calendar, ChevronDown, CirclePlus, Link2, MoreHorizontal, Pencil, Trash2, UserRound, X } from 'lucide-react';
 import { PRIORITIES } from '@taskflow/shared';
 import type { ActivityDto, Priority, Status, TaskDto } from '@taskflow/shared';
-import { PRIORITY_LABEL, PriorityIcon, ProjectMarker, STATUS_LABEL, StatusIcon, PixelMark } from '../../components/pixel.tsx';
+import { PRIORITY_LABEL, PriorityIcon, ProjectMarker, STATUS_LABEL, StatusIcon } from '../../components/pixel.tsx';
 import { Button, IconButton } from '../../components/ui/button.tsx';
 import { Avatar, ErrorState, Skeleton, useToast } from '../../components/ui/feedback.tsx';
 import { ActionMenu, ChoiceMenu, ConfirmDialog } from '../../components/ui/overlays.tsx';
@@ -20,13 +20,13 @@ const priorityChoices: Choice<Priority>[] = PRIORITIES.map((p) => ({ value: p, t
 
 function Property({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-[38px] grid-cols-[110px_1fr] items-center text-[13px]">
+    <div className="grid min-h-9 grid-cols-[104px_minmax(0,1fr)] items-center text-[13px] max-md:min-h-11">
       <span className="text-fg-2">{name}</span>
       <div>{children}</div>
     </div>
   );
 }
-const valueBtn = 't-hover flex min-h-8 w-full items-center gap-2 rounded-sm px-2 text-left hover:bg-hover disabled:opacity-60';
+const valueBtn = 't-press flex min-h-8 w-full items-center gap-2 rounded-sm px-2 text-left hover:bg-hover disabled:opacity-60 data-[state=open]:bg-selected max-md:min-h-11';
 
 function InlineEdit({ value, label, multiline, onSave, display, maxLength, required }: {
   value: string; label: string; multiline?: boolean; onSave: (v: string) => void; display: React.ReactNode; maxLength: number; required?: boolean;
@@ -44,7 +44,7 @@ function InlineEdit({ value, label, multiline, onSave, display, maxLength, requi
       </div>
     );
   }
-  const common = { ref, value: draft, maxLength, 'aria-label': label, onChange: (e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setDraft(e.target.value), className: 'w-full rounded-sm border border-line-strong bg-[#171717] px-3 py-2 text-sm' };
+  const common = { ref, value: draft, maxLength, 'aria-label': label, onChange: (e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => setDraft(e.target.value), className: 'w-full rounded-sm border border-line-strong bg-canvas px-3 py-2 text-sm' };
   return (
     <form onSubmit={(e) => { e.preventDefault(); commit(); }} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setEditing(false); } }} className="flex flex-col gap-2">
       {multiline ? <textarea rows={4} {...common} /> : <input {...common} />}
@@ -64,7 +64,7 @@ function PopoverField({ label, trigger, children, onSave, onClear, disabled }: {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild disabled={disabled}>{trigger}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="start" sideOffset={4} aria-label={label} className="menu-anim z-[70] w-64 rounded-md border border-line-strong bg-raised p-3 shadow-xl">
+        <Popover.Content align="start" sideOffset={6} aria-label={label} className="menu-anim z-[70] w-64 rounded-md border border-line-strong bg-float p-3 shadow-float">
           <form onSubmit={(e) => { e.preventDefault(); onSave(); setOpen(false); }} className="flex flex-col gap-3">
             {children}
             <div className="flex gap-2"><Button type="submit" variant="primary" size="sm">Save</Button>{onClear && <Button size="sm" onClick={() => { onClear(); setOpen(false); }}>Clear</Button>}</div>
@@ -78,10 +78,10 @@ function PopoverField({ label, trigger, children, onSave, onClear, disabled }: {
 function eventText(e: ActivityDto): { icon: React.ReactNode; text: React.ReactNode } {
   const m = e.metadata as Record<string, string | null>;
   switch (e.type) {
-    case 'STATUS_CHANGED': return { icon: <StatusIcon status={m.to as Status} size={17} />, text: <>Status updated to <strong>{STATUS_LABEL[m.to as Status]}</strong></> };
-    case 'PRIORITY_CHANGED': return { icon: <PriorityIcon priority={m.to as Priority} size={17} />, text: <>Priority set to <strong>{PRIORITY_LABEL[m.to as Priority]}</strong></> };
-    case 'ASSIGNEE_CHANGED': return { icon: <PixelMark pattern="logo" size={17} color="#a3a3a3" />, text: m.to ? <>Assigned to <strong>{m.to}</strong></> : <>Unassigned</> };
-    default: return { icon: <PixelMark pattern="logo" size={17} color="#a3a3a3" />, text: <>Created by <strong>{e.actor.name}</strong></> };
+    case 'STATUS_CHANGED': return { icon: <StatusIcon status={m.to as Status} size={14} />, text: <>Status updated to <strong>{STATUS_LABEL[m.to as Status]}</strong></> };
+    case 'PRIORITY_CHANGED': return { icon: <PriorityIcon priority={m.to as Priority} size={14} />, text: <>Priority set to <strong>{PRIORITY_LABEL[m.to as Priority]}</strong></> };
+    case 'ASSIGNEE_CHANGED': return { icon: <UserRound size={14} className="text-fg-2" aria-hidden="true" />, text: m.to ? <>Assigned to <strong>{m.to}</strong></> : <>Unassigned</> };
+    default: return { icon: <CirclePlus size={14} className="text-fg-2" aria-hidden="true" />, text: <>Created by <strong>{e.actor.name}</strong></> };
   }
 }
 
@@ -105,21 +105,22 @@ function PanelBody({ task, onClose }: { task: TaskDto; onClose: () => void }) {
 
   return (
     <>
-      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-4">
-        <span className="font-mono text-[11px] text-fg-3" data-testid="task-key">{task.key}</span>
+      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line pl-5 pr-3">
+        <ProjectMarker id={task.projectId} name={task.projectName} size={16} />
+        <span className="ml-2 truncate text-[13px] text-fg-2">{task.projectName}</span>
+        <span className="ml-2 font-mono text-[11px] text-fg-3" data-testid="task-key">{task.key}</span>
         <div className="grow" />
         <IconButton label="Copy link" onClick={() => { void navigator.clipboard?.writeText(`${location.origin}/tasks/${task.id}`).then(() => toast.success('Link copied')); }}><Link2 size={16} /></IconButton>
         <ActionMenu label="Task actions" trigger={<IconButton label="Task actions"><MoreHorizontal size={16} /></IconButton>} items={[{ label: 'Delete task', icon: <Trash2 size={14} />, danger: true, onSelect: () => setConfirm(true) }]} />
         <IconButton label="Close task detail" onClick={onClose}><X size={16} /></IconButton>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto scroll-thin">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-thin [scrollbar-gutter:stable]">
         <div className="px-5 py-5">
-          <div className="mb-2 grid size-[38px] place-items-center rounded-md bg-focus/10"><ProjectMarker id={task.projectId} size={24} /></div>
           <InlineEdit label="Title" value={task.title} maxLength={120} required onSave={(title) => patch({ title })}
-            display={<h2 className="break-words text-[22px] font-semibold leading-tight tracking-tight">{task.title}</h2>} />
+            display={<h2 className="break-words text-xl font-semibold leading-tight tracking-tight">{task.title}</h2>} />
           <div className="mt-2 mb-5">
             <InlineEdit label="Description" value={task.description ?? ''} multiline maxLength={5000} onSave={(description) => patch({ description: description || null })}
-              display={<p className="whitespace-pre-wrap break-words text-[13px] text-fg-2">{task.description || 'No description'}</p>} />
+              display={<p className="whitespace-pre-wrap break-words text-[13px] text-fg-2">{task.description || 'No description yet.'}</p>} />
           </div>
           <Property name="Status">
             <ChoiceMenu label="Status" choices={statusChoices} value={task.status} onChange={(status) => patch({ status })}
@@ -133,28 +134,29 @@ function PanelBody({ task, onClose }: { task: TaskDto; onClose: () => void }) {
             <ChoiceMenu label="Assignee" choices={assigneeChoices} value={task.assigneeId ?? 'none'} onChange={(v) => patch({ assigneeId: v === 'none' ? null : v })}
               trigger={<button className={valueBtn} aria-label={`Assignee: ${task.assignee?.name ?? 'Unassigned'}`}>{task.assignee ? <><Avatar name={task.assignee.name} size={20} />{task.assignee.name}</> : <span className="text-fg-2">Unassigned</span>}<ChevronDown size={14} className="ml-auto text-fg-3" /></button>} />
           </Property>
-          <Property name="Project"><span className="flex min-h-8 items-center gap-2 px-2"><ProjectMarker id={task.projectId} size={17} />{task.projectName}</span></Property>
+          <Property name="Project"><span className="flex min-h-8 items-center gap-2 px-2"><ProjectMarker id={task.projectId} name={task.projectName} size={16} /><span className="truncate">{task.projectName}</span></span></Property>
           <Property name="Due date">
             <PopoverField label="Due date" onSave={() => patch({ dueDate: due || null })} onClear={task.dueDate ? () => patch({ dueDate: null }) : undefined}
               trigger={<button className={valueBtn} aria-label={`Due date: ${task.dueDate ? formatDate(task.dueDate, true) : 'none'}`}>{task.dueDate ? <DueDate task={task} /> : <span className="flex items-center gap-1.5 text-fg-2"><Calendar size={14} />No due date</span>}<ChevronDown size={14} className="ml-auto text-fg-3" /></button>}>
-              <input type="date" aria-label="Due date" value={due} onChange={(e) => setDue(e.target.value)} className="h-9 rounded-sm border border-line-strong bg-[#171717] px-2 text-sm" />
+              <input type="date" aria-label="Due date" value={due} onChange={(e) => setDue(e.target.value)} className="h-9 rounded-sm border border-line-strong bg-canvas px-2 text-sm" />
             </PopoverField>
           </Property>
           <Property name="Labels">
             <PopoverField label="Labels" onSave={() => patch({ labels: labels.split(',') })}
-              trigger={<button className={valueBtn} aria-label="Edit labels">{task.labels.length ? <span className="flex flex-wrap gap-1">{task.labels.map((l) => <span key={l} className="rounded-xs bg-selected px-1.5 py-0.5 text-[11px]">{l}</span>)}</span> : <span className="text-fg-2">No labels</span>}<ChevronDown size={14} className="ml-auto text-fg-3" /></button>}>
-              <input aria-label="Labels (comma-separated)" placeholder="bug, backend" value={labels} onChange={(e) => setLabels(e.target.value)} className="h-9 rounded-sm border border-line-strong bg-[#171717] px-2 text-sm" />
+              trigger={<button className={valueBtn} aria-label="Edit labels">{task.labels.length ? <span className="flex flex-wrap gap-1">{task.labels.map((l) => <span key={l} className="rounded-xs border border-line bg-white/[0.04] px-1.5 py-0.5 text-[11px]">{l}</span>)}</span> : <span className="text-fg-2">No labels</span>}<ChevronDown size={14} className="ml-auto text-fg-3" /></button>}>
+              <input aria-label="Labels (comma-separated)" placeholder="bug, backend" value={labels} onChange={(e) => setLabels(e.target.value)} className="h-9 rounded-sm border border-line-strong bg-canvas px-2 text-sm" />
               <p className="text-[11px] text-fg-3">Up to 5 labels, 24 characters each.</p>
             </PopoverField>
           </Property>
           <p className="mt-3 text-[11px] text-fg-3">Updated <time dateTime={task.updatedAt}>{relativeTime(task.updatedAt)}</time></p>
         </div>
-        <section aria-label="Activity" className="border-t border-line px-5 py-4">
-          <h3 className="mb-4 text-[13px] font-semibold">Activity</h3>
+        <section aria-label="Activity" className="border-t border-line px-5 py-5">
+          <h3 className="mb-4 text-[13px] font-medium">Activity</h3>
           {activity.isPending ? <Skeleton className="h-16" /> : activity.isError ? <ErrorState message="Could not load activity." onRetry={() => void activity.refetch()} /> : (
-            <ol className="flex flex-col gap-5">
+            <ol className="relative flex flex-col gap-4 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-line">
+              {activity.data.items.length === 0 && <li className="text-xs text-fg-3">No activity yet.</li>}
               {activity.data.items.map((e) => { const { icon, text } = eventText(e); return (
-                <li key={e.id} className="flex items-start gap-2.5 text-xs text-fg-2">{icon}<div>{text}<small className="mt-0.5 block text-fg-3">{relativeTime(e.createdAt)} · {e.actor.name}</small></div></li>
+                <li key={e.id} className="relative flex items-start gap-3 text-xs text-fg-2"><span className="grid size-[15px] shrink-0 place-items-center bg-surface py-0.5">{icon}</span><div>{text}<small className="mt-0.5 block text-[11px] text-fg-3">{relativeTime(e.createdAt)} · {e.actor.name}</small></div></li>
               ); })}
             </ol>
           )}
@@ -190,13 +192,13 @@ export function TaskPanel({ taskId, background, inline }: { taskId: string; back
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (inline) {
-    return <aside aria-label="Task detail" data-testid="task-panel" className="panel-in flex w-[440px] shrink-0 flex-col border-l border-line">{body}</aside>;
+    return <aside aria-label="Task detail" data-testid="task-panel" className="panel-in flex w-[440px] shrink-0 flex-col border-l border-line bg-surface">{body}</aside>;
   }
   return (
     <Dialog.Root open onOpenChange={(o) => { if (!o) close(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay-anim fixed inset-0 z-40 bg-black/50" />
-        <Dialog.Content data-testid="task-panel" aria-describedby={undefined} onCloseAutoFocus={(e) => { e.preventDefault(); focusOpener(); }} className="drawer-anim fixed inset-y-0 right-0 z-50 flex w-[480px] max-w-full flex-col border-l border-line-strong bg-surface shadow-2xl max-md:w-full">
+        <Dialog.Content data-testid="task-panel" aria-describedby={undefined} onCloseAutoFocus={(e) => { e.preventDefault(); focusOpener(); }} className="drawer-right fixed inset-y-0 right-0 z-50 flex w-[480px] max-w-full flex-col overscroll-contain pb-[env(safe-area-inset-bottom)] border-l border-line-strong bg-surface shadow-float max-md:w-full">
           <Dialog.Title className="sr-only">Task detail</Dialog.Title>
           {body}
         </Dialog.Content>

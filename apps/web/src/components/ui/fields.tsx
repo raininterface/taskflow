@@ -1,17 +1,21 @@
 import { forwardRef, useId } from 'react';
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 
-const BASE = 't-hover w-full rounded-sm border bg-[#171717] px-3 text-sm text-fg placeholder:text-fg-3 hover:border-[#4a4a4a] disabled:opacity-50';
+const BASE = 't-hover w-full rounded-sm border bg-canvas px-3 text-sm text-fg placeholder:text-fg-3 hover:border-white/20 disabled:opacity-50';
 
 export function Field({ label, error, hint, children, htmlFor }: {
   label: string; error?: string; hint?: string; htmlFor: string; children: ReactNode;
 }) {
+  // One line is always reserved under the control for its hint or error, so a validation message appearing or
+  // clearing never changes the form's height (centred forms and modals would otherwise move every field).
   return (
-    <div className="mb-4 flex flex-col gap-1.5">
+    <div className="mb-1.5 flex flex-col gap-1.5">
       <label htmlFor={htmlFor} className="text-xs font-medium text-fg-2">{label}</label>
       {children}
-      {hint && !error && <p className="text-xs text-fg-3">{hint}</p>}
-      {error && <p id={`${htmlFor}-error`} role="alert" className="text-xs text-danger">{error}</p>}
+      <div className="min-h-4 text-xs leading-4">
+        {hint && !error && <p className="text-fg-3">{hint}</p>}
+        {error && <p id={`${htmlFor}-error`} role="alert" className="text-danger">{error}</p>}
+      </div>
     </div>
   );
 }
@@ -51,7 +55,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search tasks…', 
   return (
     <input
       type="search" aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)}
-      className="t-hover h-8 w-full min-w-36 rounded-sm border border-line bg-raised px-3 text-xs text-fg placeholder:text-fg-3 hover:border-line-strong"
+      className="t-hover h-8 w-full min-w-36 rounded-sm border border-line-strong bg-canvas px-3 text-[13px] text-fg placeholder:text-fg-3 hover:border-white/20 max-md:h-10"
     />
   );
 }

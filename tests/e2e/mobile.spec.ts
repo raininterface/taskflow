@@ -4,7 +4,11 @@ test.describe('UX', () => {
   test('E-12 mobile: keyboard-operable status change without drag and drop, focus restored', async ({ page, world: w }) => {
     await signIn(page, 'alice@example.test');
     await page.goto('/tasks');
-    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+    // On mobile the primary navigation lives in a drawer opened from the top bar.
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    await expect(page.getByRole('dialog', { name: 'Navigation' }).getByRole('navigation', { name: 'Primary' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close navigation' }).click();
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
     await expect(page.getByTestId('task-row').first()).toBeVisible();
     // Open the detail from the keyboard.
     const link = page.getByRole('link', { name: 'Someday task' });

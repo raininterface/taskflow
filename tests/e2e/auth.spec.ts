@@ -8,8 +8,9 @@ test.describe('AUTH', () => {
     await page.getByLabel('Password').fill('a-very-long-password');
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page).toHaveURL('/');
-    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
-    await expect(page.getByText('Welcome, Eve')).toBeVisible();
+    // The home page greets the user (h1) and the breadcrumb names the page.
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Eve' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Overview');
     expect(await db.user.count({ where: { email: 'eve@example.test' } })).toBe(1);
     await page.goto('/my-tasks');
     await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();

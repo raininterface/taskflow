@@ -30,8 +30,8 @@ export function SettingsPage() {
   }));
   return (
     <div className="max-w-[620px]">
-      <div className="mb-5"><h1 className="text-2xl font-semibold leading-tight tracking-tight">Settings</h1><p className="text-xs text-fg-2">Your profile and local preferences</p></div>
-      <section aria-label="Profile" className="mb-4 rounded-md border border-line bg-[#151515] p-5">
+      <div className="mb-6"><h1 className="text-2xl font-semibold leading-tight tracking-tight">Settings</h1><p className="mt-1 text-[13px] text-fg-2">Your profile, and how TaskFlow behaves on this device.</p></div>
+      <section aria-label="Profile" className="mb-4 rounded-md border border-line p-6 max-md:p-4">
         <div className="mb-5 flex items-center gap-2.5"><Avatar name={me.name} size={28} /><strong className="font-medium">Profile</strong></div>
         <form onSubmit={onSubmit} noValidate>
           <TextInput label="Full name" autoComplete="name" error={errors.name?.message} {...register('name')} />
@@ -39,11 +39,11 @@ export function SettingsPage() {
           <Button type="submit" variant="primary" loading={update.isPending} disabled={!isDirty}>Save changes</Button>
         </form>
       </section>
-      <section aria-label="Preferences" className="rounded-md border border-line bg-[#151515] p-5">
+      <section aria-label="Preferences" className="rounded-md border border-line p-6 max-md:p-4">
         <strong className="mb-4 block font-medium">Preferences</strong>
         <div className="grid grid-cols-2 gap-x-3 max-sm:grid-cols-1">
-          <NativeSelect label="Navigation rail" value={prefs.railExpanded ? 'expanded' : 'compact'} onChange={(e) => setPrefs({ railExpanded: e.target.value === 'expanded' })}>
-            <option value="compact">Compact</option><option value="expanded">Expanded</option>
+          <NativeSelect label="Sidebar" value={prefs.sidebarOpen ? 'shown' : 'hidden'} onChange={(e) => setPrefs({ sidebarOpen: e.target.value === 'shown' })}>
+            <option value="shown">Shown</option><option value="hidden">Hidden</option>
           </NativeSelect>
           <NativeSelect label="Default task view" value={prefs.defaultView} onChange={(e) => setPrefs({ defaultView: e.target.value as View })}>
             <option value="list">List</option><option value="board">Board</option>

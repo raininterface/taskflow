@@ -1,15 +1,18 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
 export type View = 'board' | 'list';
-interface Prefs { railExpanded: boolean; defaultView: View }
+interface Prefs { sidebarOpen: boolean; defaultView: View }
 const KEY = 'taskflow.prefs';
-const DEFAULTS: Prefs = { railExpanded: false, defaultView: 'list' };
+const DEFAULTS: Prefs = { sidebarOpen: true, defaultView: 'list' };
 const listeners = new Set<() => void>();
 let cache: Prefs | null = null;
 
 function read(): Prefs {
   if (cache) return cache;
-  try { cache = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>) }; } catch { cache = DEFAULTS; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>;
+    cache = { sidebarOpen: typeof raw.sidebarOpen === 'boolean' ? raw.sidebarOpen : DEFAULTS.sidebarOpen, defaultView: raw.defaultView === 'board' ? 'board' : DEFAULTS.defaultView };
+  } catch { cache = DEFAULTS; }
   return cache;
 }
 

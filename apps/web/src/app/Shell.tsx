@@ -1,121 +1,197 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Route, Routes, matchPath, useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Link, NavLink, Route, Routes, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import type { Location } from 'react-router-dom';
-import { ChevronRight, CheckSquare, FolderKanban, LayoutGrid, ListTodo, LogOut, PanelLeft, Search, Settings as SettingsIcon, Users } from 'lucide-react';
-import { PixelMark, ProjectMarker } from '../components/pixel.tsx';
+import * as Dialog from '@radix-ui/react-dialog';
+import {
+  ChevronRight, ChevronsUpDown, FolderKanban, House, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search,
+  Settings as SettingsIcon, SquareCheck, Users, X,
+} from 'lucide-react';
+import { Brand, ProjectMarker } from '../components/pixel.tsx';
 import { Avatar } from '../components/ui/feedback.tsx';
-import { IconButton } from '../components/ui/button.tsx';
-import { ActionMenu } from '../components/ui/overlays.tsx';
+import { Button, IconButton } from '../components/ui/button.tsx';
+import { ActionMenu, useReturnFocus, useTriggerIsInside } from '../components/ui/overlays.tsx';
 import { useLogout, useMe, useProjects } from '../lib/queries.ts';
 import { usePrefs } from '../lib/prefs.ts';
 import { Overview } from '../features/overview/Overview.tsx';
 import { TasksPage } from '../features/tasks/TasksPage.tsx';
-import { ProjectsPage, ProjectPage } from '../features/projects/ProjectsPages.tsx';
+import { ProjectDialog, ProjectsPage, ProjectPage } from '../features/projects/ProjectsPages.tsx';
 import { TeamPage } from '../features/team/TeamPage.tsx';
 import { SettingsPage } from '../features/settings/SettingsPage.tsx';
 import { TaskPanel } from '../features/tasks/TaskPanel.tsx';
-import { ComposerProvider } from '../features/tasks/Composer.tsx';
+import { ComposerProvider, useComposer } from '../features/tasks/Composer.tsx';
 import { CommandPalette } from '../features/palette/CommandPalette.tsx';
 import { useIsWide } from '../lib/useMedia.ts';
 
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+const MOD = IS_MAC ? '⌘' : 'Ctrl ';
+
 const NAV = [
-  { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
-  { to: '/my-tasks', label: 'My tasks', icon: CheckSquare },
+  { to: '/', label: 'Overview', icon: House, end: true },
+  { to: '/my-tasks', label: 'My tasks', icon: SquareCheck },
   { to: '/tasks', label: 'All tasks', icon: ListTodo, end: true },
   { to: '/projects', label: 'Projects', icon: FolderKanban, end: true },
   { to: '/team', label: 'Team', icon: Users },
 ];
 
-function RailLink({ to, label, icon, expanded, end }: { to: string; label: string; icon: React.ReactNode; expanded: boolean; end?: boolean }) {
+const itemClass = (active: boolean) =>
+  `t-hover group flex h-8 items-center gap-2.5 rounded-sm px-2 text-[13px] max-md:h-11 ${active ? 'bg-selected text-fg' : 'text-fg-2 hover:bg-hover hover:text-fg'}`;
+
+function SideLink({ to, end, icon, children, onNavigate }: { to: string; end?: boolean; icon: React.ReactNode; children: React.ReactNode; onNavigate?: () => void }) {
   return (
-    <NavLink
-      to={to} end={end} aria-label={label} title={expanded ? undefined : label}
-      className={({ isActive }) => `t-hover flex h-[34px] items-center gap-3 rounded-[7px] text-[#a89da2] hover:bg-white/10 hover:text-[#f0eaed] ${expanded ? 'w-full px-2.5' : 'w-[34px] justify-center'} ${isActive ? 'bg-white/10 text-[#f0eaed]' : ''}`}
-    >
-      {icon}
-      {expanded && <span className="truncate text-[13px]">{label}</span>}
+    <NavLink to={to} end={end} onClick={onNavigate} className={({ isActive }) => itemClass(isActive)}>
+      {({ isActive }) => (
+        <>
+          <span className={`grid size-4 shrink-0 place-items-center ${isActive ? 'text-accent' : 'text-fg-3 group-hover:text-fg-2'}`}>{icon}</span>
+          {children}
+        </>
+      )}
     </NavLink>
   );
 }
 
-function Rail({ expanded, onSearch }: { expanded: boolean; onSearch: () => void }) {
+/** Sidebar content, shared by the desktop sidebar and the mobile drawer. */
+function SidebarContent({ onSearch, onNavigate, headerAction }: { onSearch: () => void; onNavigate?: () => void; headerAction: React.ReactNode }) {
   const projects = useProjects();
   const me = useMe().data;
+  const logout = useLogout();
+  const nav = useNavigate();
+  const [creating, setCreating] = useState(false);
+  const items = projects.data?.items ?? [];
   return (
-    <aside aria-label="Primary" className={`hidden shrink-0 flex-col gap-1.5 py-2 transition-[width] duration-200 md:flex ${expanded ? 'w-[214px] px-2' : 'w-[58px] items-center'}`}>
-      <div className={`mb-3 flex h-[34px] items-center gap-3 ${expanded ? 'px-1.5' : 'w-[34px] justify-center rounded-[7px] bg-[#0b0b0b]'}`}>
-        <PixelMark pattern="logo" size={20} />
-        {expanded && <strong className="text-sm">TaskFlow</strong>}
+    <div className="flex h-full flex-col px-3 pb-3">
+      <div className="flex h-14 shrink-0 items-center gap-2 pl-1 pt-2">
+        <Link to="/" onClick={onNavigate} aria-label="TaskFlow, go to Overview" className="rounded-sm"><Brand size={22} /></Link>
+        <div className="grow" />
+        {headerAction}
       </div>
       <button
-        onClick={onSearch} aria-label="Search" title={expanded ? undefined : 'Search (Ctrl+K)'}
-        className={`t-hover flex h-[34px] items-center gap-3 rounded-[7px] text-[#a89da2] hover:bg-white/10 hover:text-[#f0eaed] ${expanded ? 'w-full px-2.5' : 'w-[34px] justify-center'}`}
+        type="button" onClick={onSearch} aria-label="Search" aria-keyshortcuts={IS_MAC ? 'Meta+K' : 'Control+K'}
+        className="t-press mb-3 mt-2 flex h-8 items-center gap-2.5 rounded-sm border border-line bg-white/[0.03] px-2 text-[13px] text-fg-2 hover:border-line-strong hover:text-fg max-md:h-11"
       >
-        <Search size={17} aria-hidden="true" />{expanded && <span className="text-[13px]">Search</span>}
+        <Search size={15} aria-hidden="true" className="text-fg-3" />Search
+        <kbd className="ml-auto rounded-xs border border-line px-1.5 font-sans text-[11px] text-fg-3 max-md:hidden" aria-hidden="true">{MOD}K</kbd>
       </button>
-      {NAV.map((n) => <RailLink key={n.to} to={n.to} end={n.end} label={n.label} expanded={expanded} icon={<n.icon size={17} aria-hidden="true" />} />)}
-      <hr className={`my-2 border-0 border-t border-white/10 ${expanded ? 'w-full' : 'w-[26px]'}`} />
-      <nav aria-label="Projects" className="flex min-h-0 flex-col gap-1.5 overflow-y-auto scroll-thin">
-        {projects.data?.items.slice(0, 8).map((p) => (
-          <RailLink key={p.id} to={`/projects/${p.id}`} label={p.name} expanded={expanded} icon={<ProjectMarker id={p.id} size={20} />} />
-        ))}
+      <nav aria-label="Primary" className="flex flex-col gap-px">
+        {NAV.map((n) => <SideLink key={n.to} to={n.to} end={n.end} onNavigate={onNavigate} icon={<n.icon size={16} aria-hidden="true" />}>{n.label}</SideLink>)}
+      </nav>
+      <div className="mb-1 mt-6 flex h-6 items-center pl-2 pr-0.5">
+        <span className="text-xs font-medium text-fg-3">Projects</span>
+        <div className="grow" />
+        <button type="button" aria-label="Add project" onClick={() => setCreating(true)} className="t-press grid size-6 place-items-center rounded-xs text-fg-3 hover:bg-hover hover:text-fg max-md:size-9">
+          <Plus size={14} aria-hidden="true" />
+        </button>
+      </div>
+      <nav aria-label="Projects" className="-mx-1 flex min-h-0 flex-col gap-px overflow-y-auto px-1 scroll-thin [scrollbar-gutter:stable]">
+        {projects.isPending && [0, 1].map((i) => <div key={i} aria-hidden="true" className="flex h-8 items-center gap-2.5 px-2"><span className="size-4 rounded-xs bg-white/[0.06]" /><span className="h-2.5 w-24 rounded-xs bg-white/[0.06]" /></div>)}
+        {items.map((p) => {
+          const open = p.taskCount - p.doneCount;
+          return (
+            <SideLink key={p.id} to={`/projects/${p.id}`} onNavigate={onNavigate} icon={<ProjectMarker id={p.id} name={p.name} size={16} />}>
+              <span className="min-w-0 flex-1 truncate">{p.name}</span>
+              <span className="tnum text-xs text-fg-3" aria-hidden="true">{open || ''}</span>
+              {open > 0 && <span className="sr-only">, {open} open task{open === 1 ? '' : 's'}</span>}
+            </SideLink>
+          );
+        })}
+        {!projects.isPending && items.length === 0 && <p className="px-2 py-1 text-xs text-fg-3">No projects yet.</p>}
       </nav>
       <div className="grow" />
-      <RailLink to="/settings" label="Settings" expanded={expanded} icon={<SettingsIcon size={17} aria-hidden="true" />} />
-      {me && (
-        <NavLink to="/settings" aria-label="Profile" className={`flex items-center gap-3 rounded-[7px] ${expanded ? 'px-1.5 py-1' : 'justify-center py-1'}`}>
-          <Avatar name={me.name} size={26} />{expanded && <span className="truncate text-[13px] text-[#a89da2]">{me.name}</span>}
-        </NavLink>
-      )}
-    </aside>
+      <div className="mt-3 flex flex-col gap-px border-t border-line pt-3">
+        <SideLink to="/settings" onNavigate={onNavigate} icon={<SettingsIcon size={16} aria-hidden="true" />}>Settings</SideLink>
+        {me && (
+          <ActionMenu
+            label="Account" side="top" align="start"
+            trigger={
+              <button type="button" aria-label="Account menu" className="t-press flex h-11 items-center gap-2.5 rounded-sm px-2 text-left hover:bg-hover data-[state=open]:bg-selected">
+                <Avatar name={me.name} size={24} />
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate text-[13px] text-fg">{me.name}</span>
+                  <span className="block truncate text-[11px] text-fg-3">{me.email}</span>
+                </span>
+                <ChevronsUpDown size={14} className="shrink-0 text-fg-3" aria-hidden="true" />
+              </button>
+            }
+            items={[
+              { label: 'Settings', icon: <SettingsIcon size={14} />, onSelect: () => { onNavigate?.(); nav('/settings'); } },
+              { label: 'Sign out', icon: <LogOut size={14} />, onSelect: () => logout.mutate(undefined, { onSettled: () => nav('/sign-in', { replace: true }) }) },
+            ]}
+          />
+        )}
+      </div>
+      {creating && <ProjectDialog open onOpenChange={setCreating} />}
+    </div>
   );
 }
 
-function MobileNav({ onSearch }: { onSearch: () => void }) {
-  const items = [NAV[0]!, NAV[1]!, NAV[2]!, NAV[3]!];
-  return (
-    <nav aria-label="Primary" className="flex shrink-0 items-stretch justify-around border-t border-line bg-shell md:hidden">
-      {items.map((n) => (
-        <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `flex h-14 min-w-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${isActive ? 'text-fg' : 'text-[#a89da2]'}`}>
-          <n.icon size={18} aria-hidden="true" />{n.label}
-        </NavLink>
-      ))}
-      <button onClick={onSearch} className="flex h-14 min-w-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] text-[#a89da2]"><Search size={18} aria-hidden="true" />Search</button>
-    </nav>
-  );
-}
-
-const TITLES: [string, string[]][] = [
-  ['/', ['Overview']], ['/my-tasks', ['My tasks']], ['/tasks', ['All tasks']], ['/projects', ['Projects']],
-  ['/team', ['Team']], ['/settings', ['Settings']],
+const TITLES: [string, string][] = [
+  ['/', 'Overview'], ['/my-tasks', 'My tasks'], ['/tasks', 'All tasks'], ['/projects', 'Projects'], ['/team', 'Team'], ['/settings', 'Settings'],
 ];
 
 function Breadcrumb({ pathname }: { pathname: string }) {
   const projects = useProjects();
   const proj = matchPath('/projects/:projectId', pathname);
   const found = TITLES.find(([p]) => matchPath({ path: p, end: true }, pathname));
-  const name = proj ? projects.data?.items.find((p) => p.id === proj.params.projectId)?.name ?? 'Project' : found?.[1][0] ?? '';
+  const project = proj ? projects.data?.items.find((p) => p.id === proj.params.projectId) : undefined;
   return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[13px] text-fg-2">
-      <span className="max-md:hidden">Workspace</span><ChevronRight size={14} className="max-md:hidden" aria-hidden="true" />
-      {proj && <><NavLink to="/projects" className="hover:text-fg">Projects</NavLink><span aria-hidden="true">/</span></>}
-      <strong aria-current="page" className="truncate font-semibold text-fg">{name}</strong>
+    <nav aria-label="Breadcrumb" className="min-w-0">
+      <ol className="flex min-w-0 items-center gap-1.5 text-[13px] text-fg-2">
+        {proj && (
+          <li className="flex items-center gap-1.5 max-sm:hidden">
+            <Link to="/projects" className="t-hover rounded-xs hover:text-fg">Projects</Link>
+            <ChevronRight size={14} className="text-fg-3" aria-hidden="true" />
+          </li>
+        )}
+        <li className="flex min-w-0 items-center gap-2">
+          {proj && <ProjectMarker id={proj.params.projectId!} name={project?.name} size={16} />}
+          <span aria-current="page" className="truncate font-medium text-fg">{proj ? project?.name ?? 'Project' : found?.[1] ?? 'Overview'}</span>
+        </li>
+      </ol>
     </nav>
+  );
+}
+
+/** Page-level primary action, shown on every page that lists tasks. */
+function NewTaskButton({ projectId }: { projectId?: string }) {
+  const composer = useComposer();
+  return (
+    <Button variant="primary" onClick={() => composer.open({ projectId })} className="max-sm:w-10 max-sm:px-0">
+      <Plus size={15} aria-hidden="true" /><span className="max-sm:sr-only">New task</span>
+    </Button>
   );
 }
 
 export function Shell() {
   const location = useLocation();
-  const nav = useNavigate();
-  const me = useMe().data!;
-  const logout = useLogout();
   const [prefs, setPrefs] = usePrefs();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // The drawer is tied to the path it was opened on: any navigation closes it.
+  const [drawerPath, setDrawerPath] = useState<string | null>(null);
+  const drawerOpen = drawerPath === location.pathname;
+  const setDrawerOpen = (o: boolean) => setDrawerPath(o ? location.pathname : null);
   const wide = useIsWide();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const drawerOpenerRef = useRef<HTMLButtonElement>(null);
+  const drawerFocus = useReturnFocus();
+  const drawerGuard = useTriggerIsInside<HTMLDivElement>(useCallback((t: Element) => !!drawerOpenerRef.current?.contains(t), []));
+  const open = prefs.sidebarOpen;
+
+  /** Pointer toggles animate; keyboard toggles are instant (they are repeated and must feel immediate). */
+  const toggleSidebar = (instant: boolean) => {
+    const el = rootRef.current;
+    if (instant && el) {
+      el.dataset.instant = '';
+      requestAnimationFrame(() => requestAnimationFrame(() => { delete el.dataset.instant; }));
+    }
+    setPrefs({ sidebarOpen: !prefs.sidebarOpen });
+  };
+  const onShortcutToggle = useEffectEvent(() => toggleSidebar(true));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPaletteOpen((o) => !o); }
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'k') { e.preventDefault(); setPaletteOpen((o) => !o); }
+      else if (k === 'b' && window.matchMedia('(min-width: 768px)').matches) { e.preventDefault(); onShortcutToggle(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -124,30 +200,36 @@ export function Shell() {
   const taskMatch = matchPath('/tasks/:taskId', location.pathname);
   const background = (location.state as { background?: Location } | null)?.background;
   const mainLocation: Location | undefined = taskMatch ? (background ?? ({ ...location, pathname: '/tasks', search: '', state: null, key: 'bg' } as Location)) : undefined;
+  const pagePath = mainLocation?.pathname ?? location.pathname;
+  const projectId = matchPath('/projects/:projectId', pagePath)?.params.projectId;
+  const showNewTask = !['/projects', '/team', '/settings'].includes(pagePath);
+  const openSearch = () => { setDrawerOpen(false); setPaletteOpen(true); };
 
   return (
     <ComposerProvider>
-      <div className="flex h-full flex-col bg-canvas p-1.5">
-        <div className="flex min-h-0 flex-1 gap-[5px] rounded-[11px] bg-shell p-[5px]">
-          <Rail expanded={prefs.railExpanded} onSearch={() => setPaletteOpen(true)} />
-          <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[9px] border border-[#2c2629] bg-surface">
-            <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-4 text-fg-2">
-              <IconButton label={prefs.railExpanded ? 'Collapse navigation' : 'Expand navigation'} aria-expanded={prefs.railExpanded} className="max-md:hidden" onClick={() => setPrefs({ railExpanded: !prefs.railExpanded })}>
-                <PanelLeft size={17} />
-              </IconButton>
-              <Breadcrumb pathname={mainLocation?.pathname ?? location.pathname} />
+      <a href="#main" className="sr-only z-[90] rounded-sm bg-accent-solid px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
+      <div ref={rootRef} data-sidebar={open ? 'open' : 'closed'} className="flex h-full bg-canvas">
+        <div className="sidebar-slot hidden h-full shrink-0 overflow-hidden md:block">
+          <aside aria-label="Sidebar" inert={!open} className="sidebar-inner h-full">
+            <SidebarContent
+              onSearch={openSearch}
+              headerAction={<IconButton label="Collapse sidebar" shortcut={`${MOD}B`} onClick={() => toggleSidebar(false)} className="text-fg-3"><PanelLeftClose size={16} /></IconButton>}
+            />
+          </aside>
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col md:pt-2">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface md:rounded-tl-lg md:border-l md:border-t md:border-line">
+            <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4 max-md:h-14 max-md:px-2">
+              <IconButton ref={drawerOpenerRef} label="Open navigation" className="md:hidden" onClick={() => setDrawerOpen(true)}><Menu size={18} /></IconButton>
+              {!open && <IconButton label="Expand sidebar" shortcut={`${MOD}B`} className="-ml-1.5 max-md:hidden" onClick={() => toggleSidebar(false)}><PanelLeftOpen size={16} /></IconButton>}
+              <Breadcrumb pathname={pagePath} />
               <div className="grow" />
-              <IconButton label="Search (Ctrl+K)" onClick={() => setPaletteOpen(true)}><Search size={17} /></IconButton>
-              <ActionMenu
-                label="Account" trigger={<button aria-label="Account menu" className="t-hover rounded-full"><Avatar name={me.name} size={26} /></button>}
-                items={[
-                  { label: 'Settings', icon: <SettingsIcon size={14} />, onSelect: () => nav('/settings') },
-                  { label: 'Sign out', icon: <LogOut size={14} />, onSelect: () => logout.mutate(undefined, { onSettled: () => nav('/sign-in', { replace: true }) }) },
-                ]}
-              />
+              <IconButton label="Search" className="md:hidden" onClick={() => setPaletteOpen(true)}><Search size={18} /></IconButton>
+              {showNewTask && <NewTaskButton projectId={projectId} />}
             </header>
             <div className="flex min-h-0 flex-1">
-              <main id="main" className="min-w-0 flex-1 overflow-auto p-5 scroll-thin max-md:p-3">
+              <main id="main" tabIndex={-1} className="min-w-0 flex-1 overflow-auto px-8 pb-12 pt-6 outline-none scroll-thin [scrollbar-gutter:stable] max-lg:px-6 max-md:px-4 max-md:pt-4">
                 <Routes location={mainLocation ?? location}>
                   <Route path="/" element={<Overview />} />
                   <Route path="/my-tasks" element={<TasksPage mode="mine" />} />
@@ -161,10 +243,28 @@ export function Shell() {
               </main>
               {taskMatch && <TaskPanel taskId={taskMatch.params.taskId!} background={background} inline={wide} />}
             </div>
-          </section>
+          </div>
         </div>
-        <MobileNav onSearch={() => setPaletteOpen(true)} />
       </div>
+
+      <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="overlay-anim fixed inset-0 z-50 bg-black/60 md:hidden" />
+          <Dialog.Content
+            {...drawerGuard}
+            aria-describedby={undefined}
+            // Start on the current page's link rather than on an icon button (avoids a tooltip popping on open).
+            onCloseAutoFocus={drawerFocus.onCloseAutoFocus}
+            onOpenAutoFocus={(e) => { drawerFocus.onOpenAutoFocus(); const cur = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>('[aria-current="page"]'); if (cur) { e.preventDefault(); cur.focus(); } }}
+            className="drawer-left fixed inset-y-0 left-0 z-50 w-[288px] max-w-[85vw] overscroll-contain border-r border-line bg-canvas pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-float md:hidden">
+            <Dialog.Title className="sr-only">Navigation</Dialog.Title>
+            <SidebarContent
+              onSearch={openSearch} onNavigate={() => setDrawerOpen(false)}
+              headerAction={<Dialog.Close asChild><IconButton label="Close navigation"><X size={18} /></IconButton></Dialog.Close>}
+            />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </ComposerProvider>
   );

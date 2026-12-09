@@ -14,14 +14,14 @@ function Column({ status, tasks, children, onAdd }: { status: Status; tasks: Tas
   return (
     <section
       ref={setNodeRef} aria-label={STATUS_LABEL[status]} data-testid={`column-${status}`}
-      className={`flex min-h-[320px] min-w-[260px] flex-col gap-2 rounded-md border p-2 ${isOver ? 'border-focus/60 bg-[#161a22]' : 'border-line bg-[#141414]'}`}
+      className={`t-hover flex min-h-[320px] min-w-0 flex-col gap-1.5 rounded-lg border p-1 ${isOver ? 'border-accent/50 bg-accent/[0.05]' : 'border-line bg-white/[0.015]'}`}
     >
-      <header className="flex items-center gap-2 px-1.5 pb-1.5 pt-1 text-[13px] font-medium">
-        <StatusIcon status={status} size={17} />{STATUS_LABEL[status]}
-        <span className="ml-auto min-w-[22px] rounded-xs bg-[#262626] px-1.5 text-center text-[11px] text-fg-2" aria-label={`${tasks.length} tasks`}>{tasks.length}</span>
+      <header className="flex h-9 items-center gap-2 px-2.5 text-[13px] font-medium">
+        <StatusIcon status={status} size={14} />{STATUS_LABEL[status]}
+        <span className="tnum ml-auto min-w-[22px] rounded-xs bg-white/[0.06] px-1.5 text-center text-[11px] leading-5 text-fg-2" aria-label={`${tasks.length} tasks`}>{tasks.length}</span>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto scroll-thin">{children}</div>
-      <Button variant="ghost" size="sm" className="justify-start text-fg-3" onClick={onAdd}><Plus size={14} aria-hidden="true" />Add task<span className="sr-only"> to {STATUS_LABEL[status]}</span></Button>
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto scroll-thin">{children}</div>
+      <Button variant="ghost" size="sm" className="h-8 justify-start rounded-md px-2.5 text-fg-2" onClick={onAdd}><Plus size={14} aria-hidden="true" />Add task<span className="sr-only"> to {STATUS_LABEL[status]}</span></Button>
     </section>
   );
 }
@@ -44,7 +44,7 @@ export function Board({ tasks, selectedId, pendingIds, onStatus, onAdd }: {
   return (
     <LayoutGroup>
       <DndContext sensors={sensors} onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))} onDragEnd={onEnd} onDragCancel={() => setActiveId(null)}>
-        <div className="relative grid min-h-[480px] grid-cols-3 gap-2.5 max-[1023px]:grid-cols-[repeat(3,minmax(260px,1fr))] max-[1023px]:overflow-x-auto">
+        <div className="relative grid min-h-[480px] grid-cols-[repeat(3,minmax(248px,1fr))] gap-3 overflow-x-auto pb-2 scroll-thin">
           {STATUSES.map((s) => {
             const col = tasks.filter((t) => t.status === s);
             return (
@@ -57,7 +57,7 @@ export function Board({ tasks, selectedId, pendingIds, onStatus, onAdd }: {
           })}
         </div>
         <DragOverlay dropAnimation={{ duration: 180 }}>
-          {active && <div className="rotate-1 cursor-grabbing"><TaskCardView task={active} selected={false} pending={false} onStatus={() => undefined} overlay /></div>}
+          {active && <div className="rotate-1 cursor-grabbing shadow-float rounded-md"><TaskCardView task={active} selected={false} pending={false} onStatus={() => undefined} overlay /></div>}
         </DragOverlay>
       </DndContext>
     </LayoutGroup>

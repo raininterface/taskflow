@@ -1,8 +1,7 @@
 import type { Priority, Status } from '@taskflow/shared';
 
-/** Pixel matrices. Priority and logo patterns are fixed by the brand and must not change. */
+/** Pixel matrices for priority (monochrome signal) and status glyphs. */
 export const PATTERNS = {
-  logo: ['001', '010', '100'],
   LOW: ['000', '010', '000'],
   NORMAL: ['010', '111', '010'],
   HIGH: ['111', '111', '111'],
@@ -29,7 +28,6 @@ interface PixelMarkProps {
 export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showInactive = true, label, className }: PixelMarkProps) {
   const rows = PATTERNS[pattern];
   const n = rows.length;
-  const radius = pattern === 'logo' ? 0.3 : 0;
   const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
   return (
     <svg {...a11y} className={`shrink-0 ${className ?? ''}`} width={size} height={size} viewBox={`0 0 ${n * STEP} ${n * STEP}`} data-pixel={pattern}>
@@ -37,10 +35,40 @@ export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showI
         [...row].map((v, x) => {
           const on = v === '1';
           if (!on && !showInactive) return null;
-          return <rect key={`${x}-${y}`} x={x * STEP + 1} y={y * STEP + 1} width={3} height={3} rx={radius} fill={on ? color : INACTIVE} data-on={on} />;
+          return <rect key={`${x}-${y}`} x={x * STEP + 1} y={y * STEP + 1} width={3} height={3} fill={on ? color : INACTIVE} data-on={on} />;
         }),
       )}
     </svg>
+  );
+}
+
+/**
+ * TaskFlow mark: a rounded tile holding three cells that climb from bottom-left to top-right,
+ * brighter at each step (to do -> in progress -> done). Same geometry as public/favicon.svg.
+ */
+export const LOGO_CELLS = [
+  { x: 3, y: 15, opacity: 0.45 },
+  { x: 9, y: 9, opacity: 0.72 },
+  { x: 15, y: 3, opacity: 1 },
+] as const;
+
+export function Logo({ size = 24, label, className }: { size?: number; label?: string; className?: string }) {
+  const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
+  return (
+    <svg {...a11y} className={`shrink-0 ${className ?? ''}`} width={size} height={size} viewBox="0 0 24 24" data-logo>
+      <rect width="24" height="24" rx="6" fill="var(--color-accent-solid)" />
+      {LOGO_CELLS.map((c) => <rect key={c.x} x={c.x} y={c.y} width="6" height="6" rx="1.5" fill="#fff" opacity={c.opacity} />)}
+    </svg>
+  );
+}
+
+/** Logo + wordmark. */
+export function Brand({ size = 24, className = '' }: { size?: number; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <Logo size={size} />
+      <span className="text-[15px] font-semibold tracking-tight">TaskFlow</span>
+    </span>
   );
 }
 
@@ -50,10 +78,10 @@ export const STATUS_COLOR: Record<Status, string> = {
   TODO: 'var(--color-st-todo)', IN_PROGRESS: 'var(--color-st-progress)', DONE: 'var(--color-st-done)',
 };
 
-export function PriorityIcon({ priority, size = 15, withLabel = false }: { priority: Priority; size?: number; withLabel?: boolean }) {
+export function PriorityIcon({ priority, size = 14, withLabel = false }: { priority: Priority; size?: number; withLabel?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <PixelMark pattern={priority} size={size} color="#dedede" label={withLabel ? undefined : `Priority: ${PRIORITY_LABEL[priority]}`} />
+      <PixelMark pattern={priority} size={size} color="var(--color-fg-2)" label={withLabel ? undefined : `Priority: ${PRIORITY_LABEL[priority]}`} />
       {withLabel && <span>{PRIORITY_LABEL[priority]}</span>}
     </span>
   );
@@ -68,25 +96,38 @@ export function StatusIcon({ status, size = 16, withLabel = false }: { status: S
   );
 }
 
-const PROJECT_COLORS = ['#7498d9', '#a181ba', '#79a58b', '#d5a45c', '#cd7070', '#6fb3b8'];
+/** Project palette: distinct hues, each >= 4.5:1 against the dark surfaces (the initial is text). */
+const PROJECT_COLORS = ['#8f97ff', '#e3a64b', '#56c08a', '#f08a8a', '#c49bf0', '#5cc6cf', '#d9c45a', '#f0a0cf'];
 export function projectColor(id: string): string {
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return PROJECT_COLORS[h % PROJECT_COLORS.length]!;
 }
 
-export function ProjectMarker({ id, size = 20 }: { id: string; size?: number }) {
-  return <PixelMark pattern="logo" size={size} color={projectColor(id)} />;
+/** Project marker: a tinted tile with the project's initial, so projects are told apart by colour AND letter. */
+export function ProjectMarker({ id, name, size = 18 }: { id: string; name?: string; size?: number }) {
+  const color = projectColor(id);
+  const letter = (name?.trim()[0] ?? '').toUpperCase();
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-grid shrink-0 place-items-center font-semibold leading-none"
+      style={{
+        width: size, height: size, borderRadius: Math.max(4, Math.round(size * 0.28)), fontSize: Math.round(size * 0.56),
+        color, background: `color-mix(in srgb, ${color} 16%, transparent)`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${color} 28%, transparent)`,
+      }}
+    >
+      {letter || <span className="size-[40%] rounded-[2px]" style={{ background: color }} />}
+    </span>
+  );
 }
 
-/** Loading indicator: the three active logo pixels pulse (static under reduced motion). */
+/** Loading indicator: the three logo cells pulse in sequence (static under reduced motion). */
 export function Loader({ label = 'Loading', size = 24 }: { label?: string; size?: number }) {
   return (
     <span role="status" aria-label={label} className="inline-flex" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox="0 0 15 15" aria-hidden="true">
-        {[[11, 1], [6, 6], [1, 11]].map(([x, y], i) => (
-          <rect key={i} className="loader-px" x={x} y={y} width={3} height={3} rx={0.3} fill="var(--color-fg)" />
-        ))}
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        {LOGO_CELLS.map((c) => <rect key={c.x} className="loader-px" x={c.x} y={c.y} width="6" height="6" rx="1.5" fill="var(--color-accent)" />)}
       </svg>
       <span className="sr-only">{label}</span>
     </span>

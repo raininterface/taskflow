@@ -19,24 +19,24 @@ export function TaskCardView({ task, selected, pending, onStatus, overlay }: Pro
       layoutId={overlay ? undefined : `card-${task.id}`} layout={overlay ? false : 'position'}
       transition={{ type: 'spring', stiffness: 500, damping: 40, duration: 0.18 }}
       aria-busy={pending || undefined} data-testid="task-card" data-task-id={task.id}
-      className={`group relative flex min-h-[104px] flex-col gap-2 rounded-md border bg-raised px-3 py-2.5 ${selected ? 'border-focus bg-focus/5' : 'border-line hover:border-line-strong'} ${pending ? 'opacity-70' : ''}`}
+      className={`t-hover group relative flex min-h-[100px] flex-col gap-2 rounded-md border bg-raised px-3 py-2.5 ${selected ? 'border-accent/70' : 'border-line hover:border-line-strong'} ${pending ? 'opacity-70' : ''}`}
     >
       <div className="flex items-center gap-2">
         <span className="font-mono text-[11px] text-fg-3">{task.key}</span>
         <div className="grow" />
         {task.assignee && <Avatar name={task.assignee.name} />}
       </div>
-      <h3 className="line-clamp-2 min-h-[21px] text-sm font-medium leading-snug">
-        <Link to={`/tasks/${task.id}`} state={{ background: loc }} data-task-link className="after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-md">{task.title}</Link>
+      <h3 className="line-clamp-2 min-h-5 text-[13px] font-medium leading-snug">
+        <Link to={`/tasks/${task.id}`} state={{ background: loc }} data-task-link className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-focus">{task.title}</Link>
       </h3>
       <div className="relative z-10 mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-2">
-        <span className="inline-flex items-center gap-1.5"><PriorityIcon priority={task.priority} /> {PRIORITY_LABEL[task.priority]}</span>
+        <span className="inline-flex items-center gap-1.5"><PriorityIcon priority={task.priority} size={12} />{PRIORITY_LABEL[task.priority]}</span>
         <DueDate task={task} />
         <ChoiceMenu
           label={`Change status of ${task.key}`} choices={statusChoices} value={task.status} onChange={onStatus} disabled={pending}
           trigger={
             <button aria-label={`Status: ${statusChoices.find((c) => c.value === task.status)?.text}. Change status of ${task.key}`}
-              className="t-hover ml-auto inline-flex h-6 items-center gap-1 rounded-xs px-1 text-fg-3 hover:bg-selected hover:text-fg max-md:h-8">
+              className="t-press ml-auto inline-flex h-6 items-center gap-1 rounded-xs px-1 text-fg-3 hover:bg-selected hover:text-fg max-md:h-9 max-md:px-2">
               <StatusIcon status={task.status} size={13} /><ChevronDown size={12} aria-hidden="true" />
             </button>
           }

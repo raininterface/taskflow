@@ -12,10 +12,10 @@ export const statusChoices: Choice<Status>[] = STATUSES.map((s) => ({
 export function DueDate({ task }: { task: Pick<TaskDto, 'dueDate' | 'overdue'> }) {
   if (!task.dueDate) return null;
   return (
-    <span className={`inline-flex items-center gap-1.5 ${task.overdue ? 'text-danger' : ''}`} data-overdue={task.overdue || undefined}>
-      <Calendar size={14} aria-hidden="true" />
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${task.overdue ? 'text-danger' : ''}`} data-overdue={task.overdue || undefined}>
+      <Calendar size={13} aria-hidden="true" />
       <time dateTime={task.dueDate}>{formatDate(task.dueDate)}</time>
-      {task.overdue && <span className="text-[11px] font-medium uppercase tracking-wide">Overdue</span>}
+      {task.overdue && <span className="text-[11px] font-medium">Overdue</span>}
     </span>
   );
 }

@@ -2,74 +2,171 @@
 
 @font-face { font-family: 'Geist'; src: url('./fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'Geist Mono'; src: url('./fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-
-@theme {
-  --color-canvas: #0c0c0c;
-  --color-shell: #21191c;
-  --color-surface: #121212;
-  --color-raised: #191919;
-  --color-hover: #222222;
-  --color-selected: #292929;
-  --color-line: #292929;
-  --color-line-strong: #3c3c3c;
-  --color-fg: #e8e8e8;
-  --color-fg-2: #a3a3a3;
-  --color-fg-3: #858585;
-  --color-pixel-off: #363636;
-  --color-focus: #7498d9;
-  --color-st-todo: #a3a3a3;
-  --color-st-progress: #7498d9;
-  --color-st-done: #79a58b;
-  --color-warning: #d5a45c;
-  --color-danger: #cd7070;
-  --font-sans: 'Geist', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+/*
+ * Metric-matched fallbacks: while Geist loads, text renders in Arial / Courier New scaled to Geist's metrics,
+ * so the swap changes letterforms but not line lengths, line heights or wrapping (no layout shift).
+ * Values generated from the bundled woff2 files (fontkit, same method as next/font): Geist avg width and
+ * ascent 1005 / descent 295 per 1000 em; Geist Mono advance 600. Liberation fonts are metric clones (Linux).
+ */
+@font-face {
+  font-family: 'Geist Fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 106.28%; ascent-override: 94.56%; descent-override: 27.76%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Mono Fallback'; src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('LiberationMono');
+  size-adjust: 99.98%; ascent-override: 100.52%; descent-override: 29.51%; line-gap-override: 0%;
 }
 
-:root { color-scheme: dark; }
+/*
+ * TaskFlow design tokens (see docs/design.md).
+ * Neutral graphite, no tint. One accent (indigo) reserved for: primary action, active navigation, focus.
+ * Status colours carry meaning only: To do grey, In progress amber, Done green, overdue red.
+ */
+@theme {
+  /* Surfaces: app background (sidebar sits flush on it) -> inset content panel -> raised items -> floating. */
+  --color-canvas: #0b0b0c;
+  --color-surface: #111113;
+  --color-raised: #17171a;
+  --color-float: #1b1b1f;
+  /* Interaction states are white alpha so they work on every surface. */
+  --color-hover: rgb(255 255 255 / 0.045);
+  --color-selected: rgb(255 255 255 / 0.08);
+  /* One border token (plus a stronger variant for inputs and floating layers). */
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.12);
+  /* Text: primary 16:1, secondary 6.4:1, tertiary >= 4.7:1 on raised surfaces (WCAG AA). */
+  --color-fg: #ececee;
+  --color-fg-2: #9a9aa3;
+  --color-fg-3: #85858f;
+  --color-pixel-off: #2a2a30;
+  /* Accent: indigo. `accent` for text/indicators/focus (6:1), `accent-solid` behind white text (4.8:1). */
+  --color-accent: #7c85ff;
+  --color-accent-solid: #5a62e8;
+  --color-accent-solid-hover: #4e56d6;
+  --color-focus: #8f97ff;
+  /* Semantic status colours. */
+  --color-st-todo: #9a9aa3;
+  --color-st-progress: #e3a64b;
+  --color-st-done: #56c08a;
+  --color-warning: #e3a64b;
+  --color-danger: #f07272;
+
+  --font-sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
+
+  /* Radius scale, concentric: tiny chips 4, controls 8, cards/menus 12, panels/shell/modals 16. */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* One shadow, for floating layers only (menus, dialogs, toasts). Surfaces at rest have none. */
+  --shadow-float: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.35);
+
+  /* Motion. Strong ease-out for UI, iOS-like curve for drawers. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root { color-scheme: dark; --sidebar-w: 240px; }
 html, body, #root { height: 100%; }
 body {
   margin: 0; background: var(--color-canvas); color: var(--color-fg);
-  font: 400 14px/1.45 var(--font-sans); -webkit-font-smoothing: antialiased;
+  font: 400 14px/1.45 var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
 * { box-sizing: border-box; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-::selection { background: #7498d955; }
+::selection { background: rgb(124 133 255 / 0.35); }
+.tnum { font-variant-numeric: tabular-nums; }
 
-/* Motion tokens */
-.t-hover { transition: background-color 100ms, border-color 100ms, color 100ms; }
-.t-press:active:not(:disabled) { transform: scale(0.98); transition: transform 100ms; }
+/* ---------- Interaction feedback ---------- */
+/* Colour changes only on hover (Tailwind v4 gates `hover:` behind (hover: hover)). */
+.t-hover { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+/* Press feedback: every pressable element shrinks slightly, released fast. */
+.t-press { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 160ms var(--ease-out); }
+.t-press:active:not(:disabled) { transform: scale(0.97); }
 
-@keyframes pop-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pop-out { to { opacity: 0; transform: scale(0.97); } }
-@keyframes slide-in-right { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes palette-in { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+/* ---------- Shell: sidebar collapse ---------- */
+/* The slot animates its width (interruptible CSS transition, retargets mid-flight); the 240px inner column
+   never reflows, it only slides/fades, so labels never pop. Keyboard toggles set data-instant: no animation. */
+.sidebar-slot { width: var(--sidebar-w); transition: width 200ms var(--ease-out); }
+.sidebar-inner {
+  width: var(--sidebar-w);
+  transition: transform 200ms var(--ease-out), opacity 160ms var(--ease-out), visibility 0s linear 0s;
+}
+[data-sidebar='closed'] .sidebar-slot { width: 8px; }
+[data-sidebar='closed'] .sidebar-inner {
+  transform: translateX(-32px); opacity: 0; visibility: hidden;
+  transition: transform 180ms var(--ease-out), opacity 120ms var(--ease-out), visibility 0s linear 180ms;
+}
+[data-instant] .sidebar-slot, [data-instant] .sidebar-inner { transition: none; }
 
-/* Popovers/menus scale from their trigger; exits are faster than entries and use ease-out. */
-.menu-anim { transform-origin: var(--radix-popper-transform-origin, center); }
-[data-state='open'].menu-anim { animation: pop-in 140ms var(--ease-out); }
-[data-state='closed'].menu-anim { animation: pop-out 90ms var(--ease-out) forwards; }
-.overlay-anim[data-state='open'] { animation: fade-in 170ms ease-out; }
-/* Command palette: keyboard-driven, used constantly -> no open animation. */
-.palette-anim { animation: none; }
-.drawer-anim[data-state='open'] { animation: slide-in-right 220ms var(--ease-out); }
-.panel-in { animation: slide-in-right 220ms var(--ease-out); }
+/* ---------- Floating layers: interruptible transitions ---------- */
+/*
+ * Motion is a CSS transition between the open and closed states (entry from @starting-style), so a layer that is
+ * closed while opening, or reopened while closing, turns around from where it is instead of restarting.
+ * Radix Presence (v1.1) keeps a closing layer mounted only while a CSS *animation* runs (it waits for animationend,
+ * not transitionend), so the closed state also runs `presence-hold`, an invisible animation lasting as long as the
+ * exit transition. A closing layer lets clicks through at once (pointer-events: none; !important beats the inline
+ * pointer-events Radix puts on dialog overlays).
+ */
+@keyframes presence-hold { to { visibility: visible; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* Menus/popovers grow from their trigger; exit faster than entry. */
+.menu-anim {
+  transform-origin: var(--radix-popper-transform-origin, var(--radix-dropdown-menu-content-transform-origin, center));
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.menu-anim[data-state='closed'] { opacity: 0; transform: scale(0.97); transition-duration: 100ms; animation: presence-hold 100ms; pointer-events: none; }
+/* Tooltips: only the first (delayed) one animates in; subsequent ones (instant-open) appear at once. */
+.tooltip-anim { transform-origin: var(--radix-tooltip-content-transform-origin, center); transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out); }
+.tooltip-anim[data-state='closed'] { opacity: 0; transition: opacity 80ms ease, transform 80ms ease; animation: presence-hold 80ms; pointer-events: none; }
+/* Modals stay centred (not anchored to a trigger). */
+.modal-anim { transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.modal-anim[data-state='closed'] { opacity: 0; transform: scale(0.97); transition-duration: 120ms; animation: presence-hold 120ms; pointer-events: none; }
+.overlay-anim { transition: opacity 180ms ease-out; }
+.overlay-anim[data-state='closed'] { opacity: 0; transition-duration: 120ms; animation: presence-hold 120ms; pointer-events: none !important; }
+/* Command palette: keyboard-driven and used constantly -> no animation at all (content and backdrop). */
+.palette-anim { animation: none; transition: none; }
+/* Drawers: iOS-like curve, exits faster. The task drawer is unmounted by navigation (no exit state). */
+.drawer-left, .drawer-right { transition: transform 240ms var(--ease-drawer); }
+.drawer-left[data-state='closed'] { transform: translateX(-100%); transition: transform 180ms var(--ease-out); animation: presence-hold 180ms; pointer-events: none; }
+/* Inline task panel: opened tens of times a day -> a short, small nudge only. */
+.panel-in { transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+/* Toasts: transition from @starting-style. */
+.toast { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+
+@starting-style {
+  .menu-anim[data-state='open'], .tooltip-anim[data-state='delayed-open'], .modal-anim[data-state='open'] { opacity: 0; transform: scale(0.97); }
+  .overlay-anim[data-state='open'] { opacity: 0; }
+  .drawer-left[data-state='open'] { transform: translateX(-100%); }
+  .drawer-right[data-state='open'] { transform: translateX(100%); }
+  .panel-in { opacity: 0; transform: translateX(8px); }
+  .toast { opacity: 0; transform: translateY(8px); }
+}
+
 .loader-px { animation: blink 1s ease-in-out infinite; }
 .loader-px:nth-child(2) { animation-delay: 0.15s; }
 .loader-px:nth-child(3) { animation-delay: 0.3s; }
 
-.scroll-thin { scrollbar-width: thin; scrollbar-color: #3c3c3c transparent; }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.14) transparent; }
 
+/* Reduced motion: gentler, not zero. Movement and scaling go away; short opacity fades stay. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-  .loader-px { animation: none !important; }
+  html { scroll-behavior: auto; }
+  /* Floating layers and drawers: no movement or scaling, a short fade in both directions (still interruptible). */
+  .menu-anim, .tooltip-anim, .modal-anim, .drawer-left, .drawer-right, .panel-in { transition: opacity 120ms ease-out; }
+  .menu-anim[data-state='closed'], .modal-anim[data-state='closed'], .drawer-left[data-state='closed'] { opacity: 0; transform: none; transition: opacity 100ms ease-out; animation-duration: 100ms; }
+  .toast { transition: opacity 150ms ease-out; }
+  @starting-style {
+    .menu-anim[data-state='open'], .tooltip-anim[data-state='delayed-open'], .modal-anim[data-state='open'],
+    .drawer-left[data-state='open'], .drawer-right[data-state='open'], .panel-in, .toast { opacity: 0; transform: none; }
+  }
+  /* Sidebar: no sliding, no width animation; it simply appears/disappears. */
+  .sidebar-slot, .sidebar-inner, [data-sidebar='closed'] .sidebar-slot, [data-sidebar='closed'] .sidebar-inner { transition: none; transform: none; }
+  .t-press:active:not(:disabled) { transform: none; }
+  .loader-px { animation: none; }
 }

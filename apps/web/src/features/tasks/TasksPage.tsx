@@ -7,7 +7,7 @@ export function TasksPage({ mode }: { mode: 'mine' | 'all' }) {
       header={
         <>
           <h1 className="text-2xl font-semibold leading-tight tracking-tight">{mode === 'mine' ? 'My tasks' : 'All tasks'}</h1>
-          <p className="text-xs text-fg-2">{mode === 'mine' ? 'Tasks assigned to you' : 'Tasks across your projects'}</p>
+          <p className="mt-1 text-[13px] text-fg-2">{mode === 'mine' ? 'Everything assigned to you, across projects.' : 'Every task in the projects you belong to.'}</p>
         </>
       }
     />

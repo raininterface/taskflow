@@ -52,7 +52,7 @@ export function ProjectDialog({ open, onOpenChange, project }: { open: boolean; 
 
 function ProgressBar({ done, total }: { done: number; total: number }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
-  return <div role="progressbar" aria-label="Project progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-[5px] overflow-hidden rounded-xs bg-[#333]"><span className="block h-full bg-st-done" style={{ width: `${pct}%` }} /></div>;
+  return <div role="progressbar" aria-label="Project progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-1 overflow-hidden rounded-full bg-white/[0.06]"><span className="block h-full rounded-full bg-st-done" style={{ width: `${pct}%` }} /></div>;
 }
 
 export function ProjectsPage() {
@@ -61,24 +61,26 @@ export function ProjectsPage() {
   const items = projects.data?.items ?? [];
   return (
     <div>
-      <div className="mb-5 flex items-center gap-3">
-        <div><h1 className="text-2xl font-semibold leading-tight tracking-tight">Projects</h1><p className="text-xs text-fg-2">{items.length} project{items.length === 1 ? '' : 's'}</p></div>
+      <div className="mb-6 flex items-center gap-3">
+        <div><h1 className="text-2xl font-semibold leading-tight tracking-tight">Projects</h1><p className="mt-1 text-[13px] text-fg-2">Each project is a shared board with its own members. {projects.data ? `${items.length} project${items.length === 1 ? '' : 's'}.` : ''}</p></div>
         <div className="grow" />
         <Button variant="primary" onClick={() => setCreating(true)}><Plus size={15} aria-hidden="true" />New project</Button>
       </div>
-      {projects.isPending ? <div className="grid grid-cols-3 gap-3 max-md:grid-cols-1">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-44" />)}</div>
+      {projects.isPending ? <div className="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[196px] rounded-md" />)}</div>
         : projects.isError ? <ErrorState message={errorMessage(projects.error)} onRetry={() => void projects.refetch()} />
-        : items.length === 0 ? <EmptyState title="No projects yet" description="Projects group tasks and the people working on them." action={<Button variant="primary" onClick={() => setCreating(true)}>New project</Button>} />
+        : items.length === 0 ? <EmptyState title="No projects yet" description="A project is a shared board: add tasks, invite teammates, assign work and set due dates." action={<Button variant="primary" onClick={() => setCreating(true)}><Plus size={15} aria-hidden="true" />Create a project</Button>} />
         : (
           <ul className="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1">
             {items.map((p) => (
-              <li key={p.id} className="rounded-md border border-line-strong bg-raised p-[18px]" data-testid="project-card">
-                <div className="flex items-center"><ProjectMarker id={p.id} size={28} /></div>
-                <h2 className="mb-0.5 mt-3 text-base font-medium"><Link to={`/projects/${p.id}`} className="hover:underline">{p.name}</Link></h2>
-                <p className="mb-4 line-clamp-2 min-h-8 text-xs text-fg-2">{p.description ?? ''}</p>
-                <div className="flex items-center justify-between text-xs text-fg-2"><span>{p.memberCount} member{p.memberCount === 1 ? '' : 's'}</span><span>{p.doneCount} / {p.taskCount} done</span></div>
+              <li key={p.id} className="t-hover relative flex flex-col rounded-md border border-line bg-white/[0.015] p-5 hover:border-line-strong hover:bg-white/[0.03]" data-testid="project-card">
+                <div className="flex items-center gap-3">
+                  <ProjectMarker id={p.id} name={p.name} size={28} />
+                  <h2 className="min-w-0 flex-1 truncate text-[15px] font-medium"><Link to={`/projects/${p.id}`} className="rounded-xs after:absolute after:inset-0 after:rounded-md after:content-['']">{p.name}</Link></h2>
+                  <ChevronRight size={16} className="text-fg-3" aria-hidden="true" />
+                </div>
+                <p className="mb-5 mt-3 line-clamp-2 min-h-10 text-[13px] text-fg-2">{p.description || 'No description.'}</p>
+                <div className="mb-2.5 flex items-center justify-between text-xs text-fg-2"><span>{p.memberCount} member{p.memberCount === 1 ? '' : 's'}</span><span className="tnum">{p.taskCount - p.doneCount} open · {p.doneCount} / {p.taskCount} done</span></div>
                 <ProgressBar done={p.doneCount} total={p.taskCount} />
-                <Link to={`/projects/${p.id}`} className="t-hover mt-4 inline-flex h-8 items-center gap-1 rounded-sm border border-line-strong px-3 text-[13px] hover:bg-hover">Open project<ChevronRight size={14} aria-hidden="true" /></Link>
               </li>
             ))}
           </ul>
@@ -96,7 +98,7 @@ export function ProjectPage() {
   const del = useDeleteProject();
   const nav = useNavigate();
   const toast = useToast();
-  if (project.isPending) return <Skeleton className="h-24" />;
+  if (project.isPending) return <div aria-hidden="true"><div className="mb-5 flex items-center gap-3"><Skeleton className="size-8" /><Skeleton className="h-7 w-48" /></div><Skeleton className="mb-4 h-8 w-full max-w-xl" /><Skeleton className="h-64 rounded-md" /></div>;
   if (project.isError) return <ErrorState message={errorMessage(project.error)} onRetry={() => void project.refetch()} />;
   const p = project.data;
   const isAdmin = p.role === 'ADMIN';
@@ -106,10 +108,10 @@ export function ProjectPage() {
         projectId={p.id}
         header={
           <div className="flex items-center gap-3">
-            <div className="grid size-[38px] shrink-0 place-items-center rounded-md bg-focus/10"><ProjectMarker id={p.id} size={24} /></div>
+            <ProjectMarker id={p.id} name={p.name} size={32} />
             <div className="min-w-0">
               <h1 className="truncate text-2xl font-semibold leading-tight tracking-tight">{p.name}</h1>
-              <p className="text-xs text-fg-2">{p.taskCount} task{p.taskCount === 1 ? '' : 's'} · {p.memberCount} member{p.memberCount === 1 ? '' : 's'}{p.description ? ` · ${p.description}` : ''}</p>
+              <p className="mt-0.5 truncate text-[13px] text-fg-2">{p.taskCount} task{p.taskCount === 1 ? '' : 's'} · {p.memberCount} member{p.memberCount === 1 ? '' : 's'}{p.description ? ` · ${p.description}` : ''}</p>
             </div>
           </div>
         }

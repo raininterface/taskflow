@@ -53,35 +53,41 @@ export function TeamPage() {
 
   return (
     <div>
-      <div className="mb-5 flex items-center gap-3">
-        <div><h1 className="text-2xl font-semibold leading-tight tracking-tight">Team</h1><p className="text-xs text-fg-2">{project ? `Manage members and access for ${project.name}` : 'Members and access'}</p></div>
+      <div className="mb-6 flex items-center gap-3">
+        <div><h1 className="text-2xl font-semibold leading-tight tracking-tight">Team</h1><p className="mt-1 text-[13px] text-fg-2">Who works on each project, and what they can change.</p></div>
         <div className="grow" />
         {isAdmin && <Button variant="primary" onClick={() => setAdding(true)}><Plus size={15} aria-hidden="true" />Add member</Button>}
       </div>
-      {projects.isPending ? <Skeleton className="h-40" /> : items.length === 0 ? <EmptyState title="No projects yet" description="Create a project to manage its team." />
+      {projects.isPending ? (
+        // Same structure as the loaded page (project picker row, then the members table), so nothing moves when it arrives.
+        <div aria-hidden="true">
+          <div className="mb-4 flex h-8 items-center gap-2 max-md:h-10"><Skeleton className="size-5" /><Skeleton className="h-full w-40" /></div>
+          <Skeleton className="h-40" />
+        </div>
+      ) : items.length === 0 ? <EmptyState title="No projects yet" description="Create a project first, then add teammates to it by email." />
         : (
           <>
             <div className="mb-4 flex items-center gap-2">
-              <ProjectMarker id={selected ?? ''} size={17} />
+              <ProjectMarker id={selected ?? ''} name={project?.name} size={20} />
               <label className="sr-only" htmlFor="team-project">Project</label>
-              <select id="team-project" value={selected} onChange={(e) => setSelected(e.target.value)} className="h-8 rounded-sm border border-line-strong bg-raised px-2 text-[13px]">
+              <select id="team-project" value={selected} onChange={(e) => setSelected(e.target.value)} className="t-hover h-8 rounded-sm border border-line-strong bg-canvas px-2 text-[13px] hover:border-white/20 max-md:h-10">
                 {items.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
               {project && <span className="text-xs text-fg-2">Your role: {project.role === 'ADMIN' ? 'Admin' : 'Member'}</span>}
             </div>
             {members.isPending ? <Skeleton className="h-40" /> : members.isError ? <ErrorState message={errorMessage(members.error)} onRetry={() => void members.refetch()} /> : (
               <div className="overflow-hidden rounded-md border border-line" role="table" aria-label="Project members">
-                <div role="row" className="grid grid-cols-[1.2fr_1.3fr_.7fr_40px] items-center gap-3.5 border-b border-line bg-raised px-4 py-3 text-xs text-fg-2 max-md:grid-cols-[1fr_auto_40px]">
+                <div role="row" className="grid h-10 grid-cols-[1.2fr_1.3fr_.7fr_40px] items-center gap-4 border-b border-line bg-white/[0.025] px-4 text-xs text-fg-2 max-md:grid-cols-[1fr_auto_44px]">
                   <span role="columnheader">Member</span><span role="columnheader" className="max-md:hidden">Email address</span><span role="columnheader">Role</span><span role="columnheader" className="sr-only">Actions</span>
                 </div>
                 {members.data.items.map((m) => (
-                  <div role="row" key={m.userId} data-testid="member-row" className="grid grid-cols-[1.2fr_1.3fr_.7fr_40px] items-center gap-3.5 border-b border-line px-4 py-3 text-[13px] last:border-b-0 max-md:grid-cols-[1fr_auto_40px]">
-                    <span role="cell" className="flex items-center gap-2.5"><Avatar name={m.name} />{m.name}{m.userId === me.id && <span className="text-[11px] text-fg-3">(you)</span>}</span>
+                  <div role="row" key={m.userId} data-testid="member-row" className="grid min-h-12 grid-cols-[1.2fr_1.3fr_.7fr_40px] items-center gap-4 border-b border-line px-4 py-1.5 text-[13px] last:border-b-0 max-md:grid-cols-[1fr_auto_44px]">
+                    <span role="cell" className="flex min-w-0 items-center gap-2.5"><Avatar name={m.name} size={24} /><span className="truncate">{m.name}</span>{m.userId === me.id && <span className="text-[11px] text-fg-3">(you)</span>}</span>
                     <span role="cell" className="truncate text-xs text-fg-2 max-md:hidden">{m.email}</span>
                     <span role="cell">{isAdmin ? (
                       <ChoiceMenu label={`Role of ${m.name}`} value={m.role} onChange={(role) => mut.setRole.mutate({ userId: m.userId, role }, { onSuccess: () => toast.success('Role updated'), onError: fail })}
                         choices={[{ value: 'ADMIN', text: 'Admin', label: <span>Admin</span> }, { value: 'MEMBER', text: 'Member', label: <span>Member</span> }]}
-                        trigger={<button aria-label={`Role of ${m.name}: ${m.role === 'ADMIN' ? 'Admin' : 'Member'}`} className="t-hover rounded-xs px-2 py-1 hover:bg-hover">{m.role === 'ADMIN' ? 'Admin' : 'Member'}</button>} />
+                        trigger={<button aria-label={`Role of ${m.name}: ${m.role === 'ADMIN' ? 'Admin' : 'Member'}`} className="t-press -ml-2 inline-flex h-8 items-center gap-1 rounded-sm px-2 hover:bg-hover max-md:h-10">{m.role === 'ADMIN' ? 'Admin' : 'Member'}</button>} />
                     ) : (m.role === 'ADMIN' ? 'Admin' : 'Member')}</span>
                     <span role="cell">{(isAdmin || m.userId === me.id) && (
                       <ActionMenu label={`Actions for ${m.name}`} trigger={<IconButton label={`Actions for ${m.name}`}><MoreHorizontal size={16} /></IconButton>}
