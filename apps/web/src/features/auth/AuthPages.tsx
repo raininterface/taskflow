@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { emailSchema, loginSchema, passwordSchema, registerSchema, nameSchema } from '@taskflow/shared';
 import { Brand } from '../../components/pixel.tsx';
-import { AppWindow, FlowerRow } from './AuthArt.tsx';
+import { AppWindow, AsciiFlower } from './AuthArt.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { TextInput } from '../../components/ui/fields.tsx';
 import { ApiError, errorMessage } from '../../lib/api.ts';
@@ -19,22 +19,22 @@ function AuthLayout({ title, subtitle, children, footer }: { title: string; subt
         {/* Faint pixel grid, fading out towards the form. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgb(255_255_255/0.09)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_30%_0%,black,transparent_70%)]" />
         <Brand size={26} loop className="relative" />
-        <div className="relative m-auto w-full max-w-[360px] py-10">
+        <div className="relative z-10 m-auto w-full max-w-[360px] py-10">
           <p className="mb-6 text-[13px] font-medium text-fg-2">Plan, assign and ship work together.</p>
           <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
           <p className="mb-8 mt-1.5 text-fg-2">{subtitle}</p>
           {children}
           <p className="mt-4 text-center text-[13px] text-fg-2">{footer}</p>
         </div>
-        <div className="relative mt-auto hidden pt-4 [@media(min-height:760px)]:block"><FlowerRow /></div>
       </main>
       <div className="hidden p-2 pl-0 lg:block">
         <div className="relative h-full overflow-hidden rounded-xl border border-line bg-surface">
-          <div className="absolute left-12 top-12 max-w-[440px]">
+          <div className="absolute left-12 top-12 max-w-[380px]">
             <p className="text-xl font-semibold leading-snug tracking-tight">One shared board for your team.</p>
             <p className="mt-2 text-[13px] text-fg-2">See what to do, who does it and by when. Move tasks from Backlog to Done, and catch what is overdue before it slips.</p>
           </div>
-          <div className="absolute left-12 top-[200px]"><AppWindow /></div>
+          <AsciiFlower className="absolute -top-2 right-4 !text-[14px] !leading-[14px] opacity-80" />
+          <div className="absolute left-12 top-[330px]"><AppWindow /></div>
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-surface to-transparent" />
         </div>
       </div>

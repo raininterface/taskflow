@@ -4,51 +4,41 @@ import type { Priority, Status } from '@taskflow/shared';
 import { Logo, PRIORITY_LABEL, PriorityIcon, ProjectMarker, STATUS_LABEL, StatusIcon } from '../../components/pixel.tsx';
 import { Avatar } from '../../components/ui/feedback.tsx';
 
-/* ---------- Pixel-art flowers (decorative) ---------- */
+/* ---------- ASCII flower (decorative, monochrome) ---------- */
 
-const COLORS: Record<string, string> = { P: '#ececee', V: '#b39cf5', Y: '#e3a64b', G: '#56c08a', L: '#3f9a6c' };
+const ASCII_W = 64, ASCII_H = 38, RAMP = ' .,:;-=+*oO#%@';
 
-const FLOWERS: Record<string, string[]> = {
-  daisy: [
-    '..P.P.P..', '...PPP...', '.PPPYPPP.', '...PPP...', '..P.P.P..', '....G....', '....G....', '.LL.G....', '..LLG....', '....G.LL.', '....GLL..', '....G....',
-  ],
-  tulip: [
-    '.V.V.V.', '.VVVVV.', '.VVVVV.', '..VVV..', '...G...', '.L.G...', '.LLG...', '...G.LL', '...GLL.', '...G...',
-  ],
-  sprout: ['LL.LL', 'LLGLL', '..G..', '..G..', '..G..', '..G..'],
-  bud: ['..Y..', '.YPY.', '..Y..', '..G..', 'L.G..', 'LLG..', '..G.L', '..GLL', '..G..'],
-};
-
-const CELL = 6;
-
-/** One pixel flower. The cells sway in a wave from the stem up; the cycle grows with the number of cells. */
-function PixelFlower({ kind, delay = 0 }: { kind: keyof typeof FLOWERS; delay?: number }) {
-  const rows = FLOWERS[kind]!;
-  const h = rows.length;
-  const w = Math.max(...rows.map((r) => r.length));
-  const count = rows.join('').replace(/\./g, '').length;
-  const cycle = 2600 + count * 70;
-  return (
-    <svg aria-hidden="true" width={w * CELL} height={h * CELL} viewBox={`0 0 ${w * CELL} ${h * CELL}`} shapeRendering="crispEdges" className="px-loop shrink-0" style={{ '--cycle': `${cycle}ms` } as CSSProperties}>
-      {rows.flatMap((row, y) => [...row].map((ch, x) => ch === '.' ? null : (
-        <rect
-          key={`${x}-${y}`} className="px-cell" x={x * CELL} y={y * CELL} width={CELL} height={CELL} fill={COLORS[ch]}
-          style={{ '--w': `${delay + Math.round(((h - 1 - y) / (h - 1)) * cycle * 0.4)}ms` } as CSSProperties}
-        />
-      )))}
-    </svg>
-  );
+function ellipse(X: number, Y: number, cx: number, cy: number, a: number, b: number, rot: number): number {
+  const c = Math.cos(rot), s = Math.sin(rot), dx = X - cx, dy = Y - cy;
+  return Math.max(0, 1 - Math.hypot((dx * c + dy * s) / a, (-dx * s + dy * c) / b));
 }
 
-export function FlowerRow() {
+/** Density-ramp rendering of a five-petal flower with a stem and two leaves, computed once. */
+const FLOWER_ROWS: string[] = Array.from({ length: ASCII_H }, (_, i) => {
+  let line = '';
+  for (let j = 0; j < ASCII_W; j++) {
+    const X = ((j / (ASCII_W - 1)) * 2 - 1) * 0.92, Y = (i / (ASCII_H - 1)) * 2 - 1;
+    const dx = X, dy = Y + 0.42, r = Math.hypot(dx, dy), th = Math.atan2(dy, dx) + Math.PI / 2;
+    const R = 0.62 * (0.34 + 0.66 * Math.abs(Math.cos(2.5 * th)) ** 0.55);
+    let v = 0;
+    if (r < R) v = (0.25 + 0.75 * (1 - r / R) ** 0.7) * (0.7 + 0.3 * Math.abs(Math.sin(5 * th)));
+    if (r < 0.15) v = Math.max(v, 0.75 + 0.25 * (1 - r / 0.15));
+    if (r > 0.15 && r < 0.19) v = Math.max(v, 0.5);
+    if (Y > -0.05 && Math.abs(X - 0.05 * Math.sin((Y + 0.4) * 2.4)) < 0.035) v = Math.max(v, 0.85);
+    v = Math.max(v, ellipse(X, Y, 0.27, 0.38, 0.28, 0.1, -0.55) * 0.9, ellipse(X, Y, -0.27, 0.64, 0.28, 0.1, 0.55) * 0.9);
+    line += RAMP[Math.min(RAMP.length - 1, Math.floor(v * (RAMP.length - 1) + 0.5))];
+  }
+  return line.replace(/\s+$/, '');
+});
+
+/** Big monochrome ASCII flower. A soft brightness wave rises along the stem, one row after the other. */
+export function AsciiFlower({ className = '' }: { className?: string }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none flex items-end gap-7 opacity-90">
-      <PixelFlower kind="sprout" delay={200} />
-      <PixelFlower kind="daisy" />
-      <PixelFlower kind="bud" delay={500} />
-      <PixelFlower kind="tulip" delay={300} />
-      <PixelFlower kind="sprout" delay={800} />
-    </div>
+    <pre aria-hidden="true" className={`pointer-events-none select-none font-mono text-[11px] leading-[11px] text-fg-3 ${className}`}>
+      {FLOWER_ROWS.map((row, i) => (
+        <span key={i} className="ascii-row block" style={{ '--r': ASCII_H - 1 - i } as CSSProperties}>{row || ' '}</span>
+      ))}
+    </pre>
   );
 }
 

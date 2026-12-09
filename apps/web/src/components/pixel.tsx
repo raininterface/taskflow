@@ -56,7 +56,7 @@ export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showI
   const diags = active.map((a) => a.x + a.y);
   const d0 = Math.min(...diags);
   const dSpan = Math.max(1, Math.max(...diags) - d0);
-  const cycle = 1700 + active.length * 70;
+  const cycle = 1350 + active.length * 60;
   const waveDelay = (x: number, y: number) => Math.round(((x + y - d0) / dSpan) * cycle * 0.42);
   const delayOf = (x: number, y: number) => {
     const i = order.findIndex((o) => o.x === x && o.y === y);
@@ -85,17 +85,17 @@ export const LOGO_CELLS = [
   { x: 15, y: 3, opacity: 1 },
 ] as const;
 
-export function Logo({ size = 24, label, className, loop = false }: { size?: number; label?: string; className?: string; loop?: boolean }) {
+export function Logo({ size = 24, label, className, loop = true }: { size?: number; label?: string; className?: string; loop?: boolean }) {
   const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
   return (
-    <svg {...a11y} className={`shrink-0 ${loop ? 'px-loop' : ''} ${className ?? ''}`} style={loop ? ({ '--cycle': '2200ms' } as CSSProperties) : undefined} width={size} height={size} viewBox="0 0 24 24" data-logo>
+    <svg {...a11y} className={`shrink-0 ${loop ? 'px-loop' : ''} ${className ?? ''}`} style={loop ? ({ '--cycle': '1800ms' } as CSSProperties) : undefined} width={size} height={size} viewBox="0 0 24 24" data-logo>
       {LOGO_CELLS.map((c, i) => <rect key={c.x} className="px-cell" style={{ '--w': `${i * 260}ms` } as CSSProperties} x={c.x} y={c.y} width="6" height="6" rx="1.5" fill="var(--color-fg)" opacity={c.opacity} />)}
     </svg>
   );
 }
 
 /** Logo + wordmark. */
-export function Brand({ size = 24, className = '', loop = false }: { size?: number; className?: string; loop?: boolean }) {
+export function Brand({ size = 24, className = '', loop = true }: { size?: number; className?: string; loop?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <Logo size={size} loop={loop} />
@@ -115,7 +115,7 @@ export function PriorityIcon({ priority, size = 14, withLabel = false }: { prior
   const popKey = useChangeKey(priority);
   return (
     <span className="inline-flex items-center gap-1.5">
-      <PixelMark pattern={priority} size={size} color="var(--color-fg-2)" popKey={popKey} label={withLabel ? undefined : `Priority: ${PRIORITY_LABEL[priority]}`} />
+      <PixelMark pattern={priority} size={size} color="var(--color-fg-2)" popKey={popKey} loop label={withLabel ? undefined : `Priority: ${PRIORITY_LABEL[priority]}`} />
       {withLabel && <span>{PRIORITY_LABEL[priority]}</span>}
     </span>
   );
@@ -125,7 +125,7 @@ export function StatusIcon({ status, size = 16, withLabel = false }: { status: S
   const popKey = useChangeKey(status);
   return (
     <span className="inline-flex items-center gap-2">
-      <PixelMark pattern={status} size={size} color={STATUS_COLOR[status]} showInactive={false} popKey={popKey} loop={status === 'IN_PROGRESS'} label={withLabel ? undefined : `Status: ${STATUS_LABEL[status]}`} />
+      <PixelMark pattern={status} size={size} color={STATUS_COLOR[status]} showInactive={false} popKey={popKey} loop label={withLabel ? undefined : `Status: ${STATUS_LABEL[status]}`} />
       {withLabel && <span>{STATUS_LABEL[status]}</span>}
     </span>
   );
