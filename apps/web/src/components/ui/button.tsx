@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-accent-solid text-white border-transparent font-medium hover:bg-accent-solid-hover',
+  primary: 'bg-accent-solid text-canvas border-transparent font-medium hover:bg-accent-solid-hover',
   secondary: 'bg-raised text-fg border-line-strong hover:bg-float',
   ghost: 'bg-transparent text-fg-2 border-transparent hover:bg-hover hover:text-fg',
   destructive: 'bg-danger/10 text-danger border-danger/40 hover:bg-danger/20',

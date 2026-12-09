@@ -76,7 +76,7 @@ export function useToast(): ToastApi {
 }
 
 /** Muted, distinct avatar tones; initials stay >= 4.5:1. */
-const AVATAR_TONES = ['#33395e', '#2f4a3c', '#4d3552', '#4f4430', '#2e4752', '#4e3434'];
+const AVATAR_TONES = ['#2a2a30', '#303037', '#26262b', '#34343b'];
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1]![0]! : '')).toUpperCase();

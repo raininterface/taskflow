@@ -207,7 +207,7 @@ export function Shell() {
 
   return (
     <ComposerProvider>
-      <a href="#main" className="sr-only z-[90] rounded-sm bg-accent-solid px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
+      <a href="#main" className="sr-only z-[90] rounded-sm bg-accent-solid px-3 py-2 text-canvas focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
       <div ref={rootRef} data-sidebar={open ? 'open' : 'closed'} className="flex h-full bg-canvas">
         <div className="sidebar-slot hidden h-full shrink-0 overflow-hidden md:block">
           <aside aria-label="Sidebar" inert={!open} className="sidebar-inner h-full">

@@ -19,7 +19,7 @@
 
 /*
  * TaskFlow design tokens (see docs/design.md).
- * Neutral graphite, no tint. One accent (indigo) reserved for: primary action, active navigation, focus.
+ * Neutral graphite, no tint. Monochrome: no brand colour. Colour is reserved for meaning (status, progress, done, errors).
  * Status colours carry meaning only: To do grey, In progress amber, Done green, overdue red.
  */
 @theme {
@@ -39,11 +39,11 @@
   --color-fg-2: #9a9aa3;
   --color-fg-3: #85858f;
   --color-pixel-off: #2a2a30;
-  /* Accent: indigo. `accent` for text/indicators/focus (6:1), `accent-solid` behind white text (4.8:1). */
-  --color-accent: #7c85ff;
-  --color-accent-solid: #5a62e8;
-  --color-accent-solid-hover: #4e56d6;
-  --color-focus: #8f97ff;
+  /* Neutral "accent": white on graphite. Colour is only used for status/error semantics. */
+  --color-accent: #ececee;
+  --color-accent-solid: #ececee;
+  --color-accent-solid-hover: #ffffff;
+  --color-focus: #d4d4da;
   /* Semantic status colours. */
   --color-st-todo: #9a9aa3;
   --color-st-progress: #e3a64b;
@@ -70,6 +70,9 @@
 
 :root { color-scheme: dark; --sidebar-w: 240px; }
 html, body, #root { height: 100%; }
+/* The app is a fixed-viewport shell: only inner panels scroll. Contain absolutely positioned (sr-only) descendants so they cannot extend the document. */
+body { overflow: hidden; }
+#root { position: relative; overflow: hidden; }
 body {
   margin: 0; background: var(--color-canvas); color: var(--color-fg);
   font: 400 14px/1.45 var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -78,7 +81,7 @@ body {
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-::selection { background: rgb(124 133 255 / 0.35); }
+::selection { background: rgb(255 255 255 / 0.22); }
 .tnum { font-variant-numeric: tabular-nums; }
 
 /* ---------- Interaction feedback ---------- */

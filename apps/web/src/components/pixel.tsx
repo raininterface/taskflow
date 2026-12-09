@@ -43,7 +43,7 @@ export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showI
 }
 
 /**
- * TaskFlow mark: a rounded tile holding three cells that climb from bottom-left to top-right,
+ * TaskFlow mark: three cells (no tile) that climb from bottom-left to top-right,
  * brighter at each step (to do -> in progress -> done). Same geometry as public/favicon.svg.
  */
 export const LOGO_CELLS = [
@@ -56,8 +56,7 @@ export function Logo({ size = 24, label, className }: { size?: number; label?: s
   const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
   return (
     <svg {...a11y} className={`shrink-0 ${className ?? ''}`} width={size} height={size} viewBox="0 0 24 24" data-logo>
-      <rect width="24" height="24" rx="6" fill="var(--color-accent-solid)" />
-      {LOGO_CELLS.map((c) => <rect key={c.x} x={c.x} y={c.y} width="6" height="6" rx="1.5" fill="#fff" opacity={c.opacity} />)}
+      {LOGO_CELLS.map((c) => <rect key={c.x} x={c.x} y={c.y} width="6" height="6" rx="1.5" fill="var(--color-fg)" opacity={c.opacity} />)}
     </svg>
   );
 }
@@ -96,15 +95,15 @@ export function StatusIcon({ status, size = 16, withLabel = false }: { status: S
   );
 }
 
-/** Project palette: distinct hues, each >= 4.5:1 against the dark surfaces (the initial is text). */
-const PROJECT_COLORS = ['#8f97ff', '#e3a64b', '#56c08a', '#f08a8a', '#c49bf0', '#5cc6cf', '#d9c45a', '#f0a0cf'];
+/** Project marker colour: monochrome. Projects are told apart by their initial, not by hue. */
+const PROJECT_COLORS = ['#c9c9d1'];
 export function projectColor(id: string): string {
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return PROJECT_COLORS[h % PROJECT_COLORS.length]!;
 }
 
-/** Project marker: a tinted tile with the project's initial, so projects are told apart by colour AND letter. */
+/** Project marker: a tinted tile with the project's initial, so projects are told apart by their initial. */
 export function ProjectMarker({ id, name, size = 18 }: { id: string; name?: string; size?: number }) {
   const color = projectColor(id);
   const letter = (name?.trim()[0] ?? '').toUpperCase();
