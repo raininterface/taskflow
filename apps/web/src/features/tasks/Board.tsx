@@ -100,6 +100,7 @@ export function Board({ tasks, selectedId, pendingIds, onStatus, onAdd }: {
         </div>
         <div aria-hidden="true" className={`${FADE} inset-y-0 right-0 w-16 bg-gradient-to-l from-surface to-transparent ${hint.right ? 'opacity-100' : 'opacity-0'}`} />
         <div aria-hidden="true" className={`${FADE} inset-y-0 left-0 w-10 bg-gradient-to-r from-surface to-transparent ${hint.left ? 'opacity-100' : 'opacity-0'}`} />
+        <div aria-hidden="true" className={`${FADE} inset-x-0 top-0 h-10 bg-gradient-to-b from-surface to-transparent ${hint.up ? 'opacity-100' : 'opacity-0'}`} />
         <div aria-hidden="true" className={`${FADE} inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface to-transparent ${hint.down ? 'opacity-100' : 'opacity-0'}`} />
         <ScrollButton dir="right" show={hint.right} onClick={() => by(320, 0)} className="right-3 top-1/2 -translate-y-1/2" />
         <ScrollButton dir="left" show={hint.left} onClick={() => by(-320, 0)} className="left-3 top-1/2 -translate-y-1/2" />

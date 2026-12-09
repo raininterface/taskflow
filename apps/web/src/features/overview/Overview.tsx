@@ -47,7 +47,7 @@ function TaskSection({ id, title, count, tone, viewAll, tasks, today, empty, loa
         <div className="grow" />
         {count > 0 && <Link to={viewAll} className="t-hover inline-flex items-center gap-1 rounded-xs text-xs text-fg-2 hover:text-fg">View all<span className="sr-only"> {title.toLowerCase()} tasks</span><ArrowRight size={12} aria-hidden="true" /></Link>}
       </div>
-      <div className="overflow-hidden rounded-md border border-line">
+      <div className="overflow-hidden rounded-lg border border-line bg-white/[0.015]">
         {loading ? <div className="flex flex-col">{[0, 1].map((i) => <div key={i} className="flex h-11 items-center gap-3 border-b border-line px-4 last:border-b-0"><Skeleton className="size-3.5" /><Skeleton className="h-3 w-1/2" /></div>)}</div>
           : tasks.length ? <ul>{tasks.map((t) => <TaskRow key={t.id} task={t} today={today} />)}</ul>
           : <div className="flex min-h-11 items-center gap-2.5 px-4 py-3 text-[13px] text-fg-2">{empty}</div>}
@@ -59,10 +59,10 @@ function TaskSection({ id, title, count, tone, viewAll, tasks, today, empty, loa
 function StatusSummary({ d }: { d: DashboardDto }) {
   const pct = d.total ? Math.round((d.counts.DONE / d.total) * 100) : 0;
   return (
-    <section aria-label="Task status" className="rounded-md border border-line">
-      <div className="grid grid-cols-3 divide-x divide-line">
+    <section aria-label="Task status" className="overflow-hidden rounded-lg border border-line bg-white/[0.015]">
+      <div className="-mb-px -mr-px grid grid-cols-5 max-lg:grid-cols-3 max-sm:grid-cols-2">
         {STATUSES.map((s: Status) => (
-          <Link key={s} to={`/tasks?status=${s}`} className="t-hover flex flex-col gap-2 px-4 py-3.5 first:rounded-tl-md last:rounded-tr-md hover:bg-hover" data-testid={`count-${s}`}>
+          <Link key={s} to={`/tasks?status=${s}`} className="t-hover flex flex-col gap-2.5 border-b border-r border-line px-4 py-4 hover:bg-hover" data-testid={`count-${s}`}>
             <span className="flex items-center gap-2 text-xs text-fg-2"><PixelMark pattern={s} size={14} color={STATUS_COLOR[s]} showInactive={false} />{STATUS_LABEL[s]}</span>
             <span className="tnum text-[28px] font-medium leading-none tracking-tight" aria-label={`${d.counts[s]} ${STATUS_LABEL[s]}`}>{d.counts[s]}</span>
           </Link>
@@ -86,7 +86,7 @@ function ProjectList({ items }: { items: ProjectDto[] }) {
         <div className="grow" />
         <Link to="/projects" className="t-hover inline-flex items-center gap-1 rounded-xs text-xs text-fg-2 hover:text-fg">All projects<ArrowRight size={12} aria-hidden="true" /></Link>
       </div>
-      <ul className="overflow-hidden rounded-md border border-line">
+      <ul className="overflow-hidden rounded-lg border border-line bg-white/[0.015]">
         {items.map((p) => {
           const pct = p.taskCount ? Math.round((p.doneCount / p.taskCount) * 100) : 0;
           const open = p.taskCount - p.doneCount;
@@ -138,7 +138,7 @@ function OverviewSkeleton() {
   return (
     <div aria-hidden="true">
       <Skeleton className="mb-6 h-[106px] rounded-md" />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-8">{[0, 1].map((i) => <div key={i}><Skeleton className="mb-2 h-7 w-32" /><Skeleton className="h-[88px] rounded-md" /></div>)}</div>
         <div><Skeleton className="mb-2 h-7 w-24" /><Skeleton className="h-36 rounded-md" /></div>
       </div>
@@ -158,7 +158,7 @@ export function Overview() {
   const dueToday = d ? d.dueSoon.filter((t) => t.dueDate === d.today).length : 0;
 
   return (
-    <div className="mx-auto max-w-[1120px]">
+    <div>
       <header className="mb-6">
         <p className="mb-1 flex h-5 items-center gap-1.5 text-[13px] text-fg-2"><Calendar size={13} aria-hidden="true" />{todayLabel}</p>
         <h1 className="text-2xl font-semibold leading-tight tracking-tight">Welcome, {me?.name.split(' ')[0]}</h1>
@@ -174,7 +174,7 @@ export function Overview() {
         : (
           <>
             <div className="mb-8"><StatusSummary d={d!} /></div>
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
               <div className="flex min-w-0 flex-col gap-8">
                 <TaskSection
                   id="ov-overdue" title="Overdue" tone="danger" count={d!.overdueCount} tasks={d!.overdue} today={d!.today} viewAll="/tasks?due=overdue"
