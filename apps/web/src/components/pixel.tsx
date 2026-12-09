@@ -32,6 +32,8 @@ interface PixelMarkProps {
   className?: string;
   /** Increment to replay the one-shot "pop" of the active cells (used when the value changes). */
   popKey?: number;
+  /** Endless diagonal wave from top-left to bottom-right. The more active cells, the longer the cycle. */
+  loop?: boolean;
 }
 
 /** Counts value changes after the first render, so a glyph can pop once when its value really changes. */
@@ -42,7 +44,7 @@ export function useChangeKey(value: unknown): number {
   return n;
 }
 
-export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showInactive = true, label, className, popKey = 0 }: PixelMarkProps) {
+export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showInactive = true, label, className, popKey = 0, loop = false }: PixelMarkProps) {
   const rows = PATTERNS[pattern];
   const n = rows.length;
   const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
@@ -50,17 +52,23 @@ export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showI
   const c = (n - 1) / 2;
   const active = rows.flatMap((row, y) => [...row].flatMap((v, x) => (v === '1' ? [{ x, y }] : [])));
   const order = [...active].sort((a, b) => (pattern in PRIORITY_PATTERNS ? Math.hypot(a.x - c, a.y - c) - Math.hypot(b.x - c, b.y - c) : a.y * n + a.x - (b.y * n + b.x)));
+  // Wave: cells light up along the top-left -> bottom-right diagonals; the cycle grows with the cell count.
+  const diags = active.map((a) => a.x + a.y);
+  const d0 = Math.min(...diags);
+  const dSpan = Math.max(1, Math.max(...diags) - d0);
+  const cycle = 1700 + active.length * 70;
+  const waveDelay = (x: number, y: number) => Math.round(((x + y - d0) / dSpan) * cycle * 0.42);
   const delayOf = (x: number, y: number) => {
     const i = order.findIndex((o) => o.x === x && o.y === y);
     return order.length > 1 ? Math.round((i / (order.length - 1)) * POP_SPAN_MS) : 0;
   };
   return (
-    <svg key={popKey} {...a11y} className={`shrink-0 ${popKey > 0 ? 'px-changed' : ''} ${className ?? ''}`} width={size} height={size} viewBox={`0 0 ${n * STEP} ${n * STEP}`} data-pixel={pattern}>
+    <svg key={popKey} {...a11y} className={`shrink-0 ${popKey > 0 ? 'px-changed' : ''} ${loop ? 'px-loop' : ''} ${className ?? ''}`} style={loop ? ({ '--cycle': `${cycle}ms` } as CSSProperties) : undefined} width={size} height={size} viewBox={`0 0 ${n * STEP} ${n * STEP}`} data-pixel={pattern}>
       {rows.flatMap((row, y) =>
         [...row].map((v, x) => {
           const on = v === '1';
           if (!on && !showInactive) return null;
-          return <rect key={`${x}-${y}`} className={on ? 'px-cell' : undefined} style={on ? ({ '--d': `${delayOf(x, y)}ms` } as CSSProperties) : undefined} x={x * STEP + 1} y={y * STEP + 1} width={3} height={3} fill={on ? color : INACTIVE} data-on={on} />;
+          return <rect key={`${x}-${y}`} className={on ? 'px-cell' : undefined} style={on ? ({ '--d': `${delayOf(x, y)}ms`, '--w': `${waveDelay(x, y)}ms` } as CSSProperties) : undefined} x={x * STEP + 1} y={y * STEP + 1} width={3} height={3} fill={on ? color : INACTIVE} data-on={on} />;
         }),
       )}
     </svg>
@@ -77,20 +85,20 @@ export const LOGO_CELLS = [
   { x: 15, y: 3, opacity: 1 },
 ] as const;
 
-export function Logo({ size = 24, label, className }: { size?: number; label?: string; className?: string }) {
+export function Logo({ size = 24, label, className, loop = false }: { size?: number; label?: string; className?: string; loop?: boolean }) {
   const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
   return (
-    <svg {...a11y} className={`shrink-0 ${className ?? ''}`} width={size} height={size} viewBox="0 0 24 24" data-logo>
-      {LOGO_CELLS.map((c) => <rect key={c.x} x={c.x} y={c.y} width="6" height="6" rx="1.5" fill="var(--color-fg)" opacity={c.opacity} />)}
+    <svg {...a11y} className={`shrink-0 ${loop ? 'px-loop' : ''} ${className ?? ''}`} style={loop ? ({ '--cycle': '2200ms' } as CSSProperties) : undefined} width={size} height={size} viewBox="0 0 24 24" data-logo>
+      {LOGO_CELLS.map((c, i) => <rect key={c.x} className="px-cell" style={{ '--w': `${i * 260}ms` } as CSSProperties} x={c.x} y={c.y} width="6" height="6" rx="1.5" fill="var(--color-fg)" opacity={c.opacity} />)}
     </svg>
   );
 }
 
 /** Logo + wordmark. */
-export function Brand({ size = 24, className = '' }: { size?: number; className?: string }) {
+export function Brand({ size = 24, className = '', loop = false }: { size?: number; className?: string; loop?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <Logo size={size} />
+      <Logo size={size} loop={loop} />
       <span className="text-[15px] font-semibold tracking-tight">TaskFlow</span>
     </span>
   );
@@ -117,7 +125,7 @@ export function StatusIcon({ status, size = 16, withLabel = false }: { status: S
   const popKey = useChangeKey(status);
   return (
     <span className="inline-flex items-center gap-2">
-      <PixelMark pattern={status} size={size} color={STATUS_COLOR[status]} showInactive={false} popKey={popKey} label={withLabel ? undefined : `Status: ${STATUS_LABEL[status]}`} />
+      <PixelMark pattern={status} size={size} color={STATUS_COLOR[status]} showInactive={false} popKey={popKey} loop={status === 'IN_PROGRESS'} label={withLabel ? undefined : `Status: ${STATUS_LABEL[status]}`} />
       {withLabel && <span>{STATUS_LABEL[status]}</span>}
     </span>
   );

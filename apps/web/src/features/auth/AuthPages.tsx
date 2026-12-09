@@ -3,9 +3,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { emailSchema, loginSchema, passwordSchema, registerSchema, nameSchema } from '@taskflow/shared';
-import type { Status } from '@taskflow/shared';
-import { Brand, StatusIcon } from '../../components/pixel.tsx';
-import { Avatar } from '../../components/ui/feedback.tsx';
+import { Brand } from '../../components/pixel.tsx';
+import { AppWindow, FlowerRow } from './AuthArt.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { TextInput } from '../../components/ui/fields.tsx';
 import { ApiError, errorMessage } from '../../lib/api.ts';
@@ -13,54 +12,30 @@ import { useLogin, useRegister } from '../../lib/queries.ts';
 import { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 
-const PREVIEW: { status: Status; cards: { title: string; who: string; due: string; late?: boolean }[] }[] = [
-  { status: 'TODO', cards: [{ title: 'Write release notes', who: 'Bo Chen', due: 'Fri' }, { title: 'Book user interviews', who: 'Ana Lima', due: 'Mon' }] },
-  { status: 'IN_PROGRESS', cards: [{ title: 'Fix sign-up email', who: 'Sam Ortiz', due: 'Yesterday', late: true }, { title: 'New pricing page', who: 'Ana Lima', due: 'Today' }] },
-  { status: 'DONE', cards: [{ title: 'Ship onboarding', who: 'Bo Chen', due: 'Tue' }] },
-];
-
-/** Decorative miniature of the board: shows at a glance what TaskFlow is for. Hidden from assistive tech. */
-function BoardPreview() {
-  return (
-    <div aria-hidden="true" className="grid w-full max-w-[560px] select-none grid-cols-3 gap-3">
-      {PREVIEW.map((col) => (
-        <div key={col.status} className="flex flex-col gap-2 rounded-md border border-line bg-canvas/60 p-2">
-          <div className="flex items-center gap-2 px-1 py-0.5 text-xs text-fg-2"><StatusIcon status={col.status} size={12} withLabel /></div>
-          {col.cards.map((c) => (
-            <div key={c.title} className="flex flex-col gap-2.5 rounded-sm border border-line bg-raised p-2.5">
-              <span className="text-[12px] font-medium leading-snug text-fg">{c.title}</span>
-              <span className="flex items-center justify-between text-[11px]">
-                <span className={c.late ? 'text-danger' : 'text-fg-2'}>{c.due}</span>
-                <Avatar name={c.who} size={18} />
-              </span>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle: string; children: React.ReactNode; footer: React.ReactNode }) {
   return (
-    <div className="grid h-full bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <main className="flex min-h-0 flex-col overflow-y-auto px-6 py-8 scroll-thin">
-        <Brand size={26} />
-        <div className="m-auto w-full max-w-[360px] py-10">
-          <p className="mb-6 text-[13px] font-medium text-accent">Plan, assign and ship work together.</p>
+    <div className="grid h-full bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <main className="relative flex min-h-0 flex-col overflow-y-auto px-6 py-8 scroll-thin">
+        {/* Faint pixel grid, fading out towards the form. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgb(255_255_255/0.09)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_30%_0%,black,transparent_70%)]" />
+        <Brand size={26} loop className="relative" />
+        <div className="relative m-auto w-full max-w-[360px] py-10">
+          <p className="mb-6 text-[13px] font-medium text-fg-2">Plan, assign and ship work together.</p>
           <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
           <p className="mb-8 mt-1.5 text-fg-2">{subtitle}</p>
           {children}
           <p className="mt-4 text-center text-[13px] text-fg-2">{footer}</p>
         </div>
+        <div className="relative mt-auto hidden pt-4 [@media(min-height:760px)]:block"><FlowerRow /></div>
       </main>
       <div className="hidden p-2 pl-0 lg:block">
-        <div className="flex h-full flex-col justify-center gap-10 rounded-lg border border-line bg-surface px-12">
-          <div className="max-w-[440px]">
+        <div className="relative h-full overflow-hidden rounded-xl border border-line bg-surface">
+          <div className="absolute left-12 top-12 max-w-[440px]">
             <p className="text-xl font-semibold leading-snug tracking-tight">One shared board for your team.</p>
-            <p className="mt-2 text-[13px] text-fg-2">See what to do, who does it and by when. Move tasks from To do to Done, and catch what is overdue before it slips.</p>
+            <p className="mt-2 text-[13px] text-fg-2">See what to do, who does it and by when. Move tasks from Backlog to Done, and catch what is overdue before it slips.</p>
           </div>
-          <BoardPreview />
+          <div className="absolute left-12 top-[200px]"><AppWindow /></div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-surface to-transparent" />
         </div>
       </div>
     </div>
