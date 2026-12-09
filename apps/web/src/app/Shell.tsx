@@ -34,7 +34,7 @@ const NAV = [
 ];
 
 const itemClass = (active: boolean) =>
-  `t-hover group flex h-8 items-center gap-2.5 rounded-sm px-2 text-[13px] max-md:h-11 ${active ? 'bg-selected text-fg' : 'text-fg-2 hover:bg-hover hover:text-fg'}`;
+  `t-hover group flex h-8 items-center gap-2.5 rounded-sm px-2 text-[13px] max-md:h-10 max-md:text-sm ${active ? 'bg-selected text-fg' : 'text-fg-2 hover:bg-hover hover:text-fg'}`;
 
 function SideLink({ to, end, icon, children, onNavigate }: { to: string; end?: boolean; icon: React.ReactNode; children: React.ReactNode; onNavigate?: () => void }) {
   return (
@@ -59,19 +59,19 @@ function SidebarContent({ onSearch, onNavigate, headerAction }: { onSearch: () =
   const items = projects.data?.items ?? [];
   return (
     <div className="flex h-full flex-col px-3 pb-3">
-      <div className="flex h-14 shrink-0 items-center gap-2 pl-1 pt-2">
+      <div className="flex h-14 shrink-0 items-center gap-2 pl-1 pt-2 max-md:h-16 max-md:pt-0">
         <Link to="/" onClick={onNavigate} aria-label="TaskFlow, go to Overview" className="rounded-sm"><Brand size={22} /></Link>
         <div className="grow" />
         {headerAction}
       </div>
       <button
         type="button" onClick={onSearch} aria-label="Search" aria-keyshortcuts={IS_MAC ? 'Meta+K' : 'Control+K'}
-        className="t-press mb-3 mt-2 flex h-8 items-center gap-2.5 rounded-sm border border-line bg-white/[0.03] px-2 text-[13px] text-fg-2 hover:border-line-strong hover:text-fg max-md:h-11"
+        className="t-press mb-3 mt-2 flex h-8 items-center gap-2.5 rounded-sm border border-line bg-white/[0.03] px-2 text-[13px] text-fg-2 hover:border-line-strong hover:text-fg max-md:h-10 max-md:text-sm"
       >
         <Search size={15} aria-hidden="true" className="text-fg-3" />Search
         <kbd className="ml-auto rounded-xs border border-line px-1.5 font-sans text-[11px] text-fg-3 max-md:hidden" aria-hidden="true">{MOD}K</kbd>
       </button>
-      <nav aria-label="Primary" className="flex flex-col gap-px">
+      <nav aria-label="Primary" className="flex flex-col gap-px max-md:gap-0.5">
         {NAV.map((n) => <SideLink key={n.to} to={n.to} end={n.end} onNavigate={onNavigate} icon={<n.icon size={16} aria-hidden="true" />}>{n.label}</SideLink>)}
       </nav>
       <div className="mb-1 mt-6 flex h-6 items-center pl-2 pr-0.5">
@@ -235,17 +235,16 @@ export function Shell() {
           </aside>
         </div>
 
-        <div className="relative flex min-w-0 flex-1 flex-col md:pt-2">
-          {/* Minimal edge handle on the seam between sidebar and panel: it rides with the panel's left edge. */}
-          <IconButton
-            label={open ? 'Collapse sidebar' : 'Expand sidebar'} shortcut={`${MOD}B`} onClick={() => toggleSidebar(false)}
-            className="absolute left-0 top-5 z-30 !size-6 -translate-x-1/2 !rounded-full border-line-strong bg-surface text-fg-3 hover:text-fg max-md:hidden"
-          >
-            <PanelLeft size={14} aria-hidden="true" />
-          </IconButton>
+        <div className="flex min-w-0 flex-1 flex-col md:pt-2">
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface md:rounded-tl-lg md:border-l md:border-t md:border-line">
             <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4 max-md:h-14 max-md:px-2">
               <IconButton ref={drawerOpenerRef} label="Open navigation" className="md:hidden" onClick={() => setDrawerOpen(true)}><Menu size={18} /></IconButton>
+              <IconButton
+                label={open ? 'Collapse sidebar' : 'Expand sidebar'} shortcut={`${MOD}B`} onClick={() => toggleSidebar(false)}
+                className="-ml-1.5 text-fg-3 hover:text-fg max-md:hidden"
+              >
+                <PanelLeft size={16} aria-hidden="true" />
+              </IconButton>
               <Breadcrumb pathname={pagePath} />
               <div className="grow" />
               <IconButton label="Search" className="md:hidden" onClick={() => setPaletteOpen(true)}><Search size={18} /></IconButton>
@@ -274,7 +273,7 @@ export function Shell() {
             <Dialog.Title className="sr-only">Navigation</Dialog.Title>
             <SidebarContent
               onSearch={openSearch} onNavigate={() => setDrawerOpen(false)}
-              headerAction={<Dialog.Close asChild><IconButton label="Close navigation"><X size={18} /></IconButton></Dialog.Close>}
+              headerAction={<Dialog.Close asChild><IconButton label="Close navigation" className="-mr-2 text-fg-3"><X size={18} /></IconButton></Dialog.Close>}
             />
           </Dialog.Content>
         </Dialog.Portal>

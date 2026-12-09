@@ -124,7 +124,7 @@ main:has([data-board]) { overflow: hidden; scrollbar-gutter: auto; }
   width: var(--sidebar-w);
   transition: transform 280ms var(--ease-in-out), opacity 200ms var(--ease-out) 60ms, visibility 0s linear 0s;
 }
-[data-sidebar='closed'] .sidebar-slot { width: 16px; }
+[data-sidebar='closed'] .sidebar-slot { width: 8px; }
 [data-sidebar='closed'] .sidebar-inner {
   transform: translateX(-24px); opacity: 0; visibility: hidden;
   transition: transform 280ms var(--ease-in-out), opacity 140ms var(--ease-out), visibility 0s linear 280ms;
