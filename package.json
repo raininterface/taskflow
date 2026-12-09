@@ -1,0 +1,44 @@
+{
+  "name": "taskflow",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @taskflow/api --filter @taskflow/web dev",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "pnpm --filter @taskflow/api db:migrate",
+    "db:seed": "pnpm --filter @taskflow/api db:seed",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:security": "vitest run --project security",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "test:perf": "node scripts/run-perf.mjs",
+    "test:perf:smoke": "node scripts/run-perf.mjs --smoke",
+    "test:all": "pnpm test:unit && pnpm test:integration && pnpm test:security && pnpm test:e2e",
+    "coverage": "vitest run --project unit --project integration --project security --coverage",
+    "quality:report": "node scripts/report-quality/index.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.65.2",
+    "@taskflow/shared": "workspace:*",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.10.0",
+    "@types/supertest": "^6.0.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "argon2": "^0.45.2",
+    "eslint": "^9.39.0",
+    "globals": "^16.0.0",
+    "supertest": "^7.3.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,51 @@
+import { Link, useLocation } from 'react-router-dom';
+import { Plus } from 'lucide-react';
+import { STATUSES } from '@taskflow/shared';
+import type { Status, TaskDto } from '@taskflow/shared';
+import { PriorityIcon, PRIORITY_LABEL, STATUS_LABEL, StatusIcon } from '../../components/pixel.tsx';
+import { Avatar } from '../../components/ui/feedback.tsx';
+import { ChoiceMenu } from '../../components/ui/overlays.tsx';
+import { DueDate, statusChoices } from './parts.tsx';
+
+function Row({ task, selected, pending, onStatus }: { task: TaskDto; selected: boolean; pending: boolean; onStatus: (s: Status) => void }) {
+  const loc = useLocation();
+  return (
+    <li
+      data-testid="task-row" data-task-id={task.id} aria-busy={pending || undefined}
+      className={`relative grid min-h-12 grid-cols-[28px_72px_minmax(0,1fr)_92px_120px_28px] items-center gap-2.5 border-b border-[#242424] px-3.5 text-[13px] last:border-b-0 max-md:min-h-14 max-md:grid-cols-[28px_minmax(0,1fr)_28px] ${selected ? 'bg-focus/5' : 'hover:bg-raised'} ${pending ? 'opacity-70' : ''}`}
+    >
+      <ChoiceMenu
+        label={`Change status of ${task.key}`} choices={statusChoices} value={task.status} onChange={onStatus} disabled={pending}
+        trigger={<button aria-label={`Status: ${STATUS_LABEL[task.status]}. Change status of ${task.key}`} className="t-hover grid size-7 place-items-center rounded-xs hover:bg-selected max-md:size-9"><StatusIcon status={task.status} size={16} /></button>}
+      />
+      <span className="font-mono text-[11px] text-fg-3 max-md:hidden">{task.key}</span>
+      <Link to={`/tasks/${task.id}`} state={{ background: loc }} data-task-link className="truncate after:absolute after:inset-0 after:content-['']">{task.title}</Link>
+      <span className="inline-flex items-center gap-1.5 text-xs text-fg-2 max-md:hidden"><PriorityIcon priority={task.priority} />{PRIORITY_LABEL[task.priority]}</span>
+      <span className="text-xs text-fg-2 max-md:hidden"><DueDate task={task} /></span>
+      {task.assignee ? <Avatar name={task.assignee.name} /> : <span />}
+    </li>
+  );
+}
+
+export function TaskList({ tasks, selectedId, pendingIds, onStatus, onAdd }: {
+  tasks: TaskDto[]; selectedId?: string; pendingIds: Set<string>; onStatus: (t: TaskDto, s: Status) => void; onAdd: (s: Status) => void;
+}) {
+  return (
+    <div className="overflow-hidden rounded-md border border-line">
+      {STATUSES.map((s) => {
+        const rows = tasks.filter((t) => t.status === s);
+        return (
+          <section key={s} aria-label={STATUS_LABEL[s]} data-testid={`group-${s}`}>
+            <header className="flex items-center gap-2 border-b border-line bg-raised px-3 py-2 text-xs font-medium">
+              <StatusIcon status={s} size={16} />{STATUS_LABEL[s]}<span className="text-fg-2">{rows.length}</span>
+              <button aria-label={`Add task to ${STATUS_LABEL[s]}`} onClick={() => onAdd(s)} className="t-hover ml-auto grid size-6 place-items-center rounded-xs text-fg-3 hover:bg-selected hover:text-fg"><Plus size={14} /></button>
+            </header>
+            {rows.length > 0 && (
+              <ul>{rows.map((t) => <Row key={t.id} task={t} selected={t.id === selectedId} pending={pendingIds.has(t.id)} onStatus={(st) => onStatus(t, st)} />)}</ul>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

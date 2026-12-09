@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  '@prisma/engines': true
+  '@prisma/client': true
+  argon2: true
+  esbuild: true
+  prisma: true
+minimumReleaseAgeExclude:
+  - helmet@9.0.0

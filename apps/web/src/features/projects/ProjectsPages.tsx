@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { ChevronRight, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
+import { createProjectSchema } from '@taskflow/shared';
+import type { ProjectDto } from '@taskflow/shared';
+import { ProjectMarker } from '../../components/pixel.tsx';
+import { Button, IconButton } from '../../components/ui/button.tsx';
+import { TextArea, TextInput } from '../../components/ui/fields.tsx';
+import { EmptyState, ErrorState, Skeleton, useToast } from '../../components/ui/feedback.tsx';
+import { ActionMenu, ConfirmDialog, Modal } from '../../components/ui/overlays.tsx';
+import { ApiError, errorMessage } from '../../lib/api.ts';
+import { useDeleteProject, useProject, useProjects, useSaveProject } from '../../lib/queries.ts';
+import { TaskWorkspace } from '../tasks/TaskWorkspace.tsx';
+
+const formSchema = z.object({ name: createProjectSchema.shape.name, description: z.string().max(1000), dueDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Use a valid date') });
+type Values = z.input<typeof formSchema>;
+
+export function ProjectDialog({ open, onOpenChange, project }: { open: boolean; onOpenChange: (o: boolean) => void; project?: ProjectDto }) {
+  const save = useSaveProject();
+  const toast = useToast();
+  const nav = useNavigate();
+  const { register, handleSubmit, setError, formState: { errors } } = useForm<Values>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { name: project?.name ?? '', description: project?.description ?? '', dueDate: project?.dueDate ?? '' },
+  });
+  const onSubmit = handleSubmit((v) => {
+    save.mutate({ id: project?.id, name: v.name, description: v.description || null, dueDate: v.dueDate || null }, {
+      onSuccess: (p) => { toast.success(project ? 'Project updated' : `Project “${p.name}” created`); onOpenChange(false); if (!project) nav(`/projects/${p.id}`); },
+      onError: (e) => {
+        if (e instanceof ApiError && e.fieldErrors) for (const [k, m] of Object.entries(e.fieldErrors)) if (k in v) setError(k as keyof Values, { message: m[0] });
+        toast.error(errorMessage(e));
+      },
+    });
+  });
+  return (
+    <Modal open={open} onOpenChange={onOpenChange} title={project ? 'Edit project' : 'New project'}>
+      <form onSubmit={onSubmit} noValidate>
+        <TextInput label="Name" autoFocus error={errors.name?.message} {...register('name')} />
+        <TextArea label="Description" error={errors.description?.message} {...register('description')} />
+        <TextInput label="Due date (optional)" type="date" error={errors.dueDate?.message} {...register('dueDate')} />
+        <div className="flex justify-end gap-2">
+          <Button onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button type="submit" variant="primary" loading={save.isPending}>{project ? 'Save changes' : 'Create project'}</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function ProgressBar({ done, total }: { done: number; total: number }) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return <div role="progressbar" aria-label="Project progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-[5px] overflow-hidden rounded-xs bg-[#333]"><span className="block h-full bg-st-done" style={{ width: `${pct}%` }} /></div>;
+}
+
+export function ProjectsPage() {
+  const projects = useProjects();
+  const [creating, setCreating] = useState(false);
+  const items = projects.data?.items ?? [];
+  return (
+    <div>
+      <div className="mb-5 flex items-center gap-3">
+        <div><h1 className="text-2xl font-semibold leading-tight tracking-tight">Projects</h1><p className="text-xs text-fg-2">{items.length} project{items.length === 1 ? '' : 's'}</p></div>
+        <div className="grow" />
+        <Button variant="primary" onClick={() => setCreating(true)}><Plus size={15} aria-hidden="true" />New project</Button>
+      </div>
+      {projects.isPending ? <div className="grid grid-cols-3 gap-3 max-md:grid-cols-1">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-44" />)}</div>
+        : projects.isError ? <ErrorState message={errorMessage(projects.error)} onRetry={() => void projects.refetch()} />
+        : items.length === 0 ? <EmptyState title="No projects yet" description="Projects group tasks and the people working on them." action={<Button variant="primary" onClick={() => setCreating(true)}>New project</Button>} />
+        : (
+          <ul className="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1">
+            {items.map((p) => (
+              <li key={p.id} className="rounded-md border border-line-strong bg-raised p-[18px]" data-testid="project-card">
+                <div className="flex items-center"><ProjectMarker id={p.id} size={28} /></div>
+                <h2 className="mb-0.5 mt-3 text-base font-medium"><Link to={`/projects/${p.id}`} className="hover:underline">{p.name}</Link></h2>
+                <p className="mb-4 line-clamp-2 min-h-8 text-xs text-fg-2">{p.description ?? ''}</p>
+                <div className="flex items-center justify-between text-xs text-fg-2"><span>{p.memberCount} member{p.memberCount === 1 ? '' : 's'}</span><span>{p.doneCount} / {p.taskCount} done</span></div>
+                <ProgressBar done={p.doneCount} total={p.taskCount} />
+                <Link to={`/projects/${p.id}`} className="t-hover mt-4 inline-flex h-8 items-center gap-1 rounded-sm border border-line-strong px-3 text-[13px] hover:bg-hover">Open project<ChevronRight size={14} aria-hidden="true" /></Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      {creating && <ProjectDialog open onOpenChange={setCreating} />}
+    </div>
+  );
+}
+
+export function ProjectPage() {
+  const { projectId } = useParams();
+  const project = useProject(projectId);
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const del = useDeleteProject();
+  const nav = useNavigate();
+  const toast = useToast();
+  if (project.isPending) return <Skeleton className="h-24" />;
+  if (project.isError) return <ErrorState message={errorMessage(project.error)} onRetry={() => void project.refetch()} />;
+  const p = project.data;
+  const isAdmin = p.role === 'ADMIN';
+  return (
+    <div>
+      <TaskWorkspace
+        projectId={p.id}
+        header={
+          <div className="flex items-center gap-3">
+            <div className="grid size-[38px] shrink-0 place-items-center rounded-md bg-focus/10"><ProjectMarker id={p.id} size={24} /></div>
+            <div className="min-w-0">
+              <h1 className="truncate text-2xl font-semibold leading-tight tracking-tight">{p.name}</h1>
+              <p className="text-xs text-fg-2">{p.taskCount} task{p.taskCount === 1 ? '' : 's'} · {p.memberCount} member{p.memberCount === 1 ? '' : 's'}{p.description ? ` · ${p.description}` : ''}</p>
+            </div>
+          </div>
+        }
+        toolbarExtra={isAdmin && (
+          <ActionMenu label="Project actions" trigger={<IconButton label="Project actions"><MoreHorizontal size={17} /></IconButton>}
+            items={[{ label: 'Edit project', icon: <Pencil size={14} />, onSelect: () => setEditing(true) }, { label: 'Delete project', icon: <Trash2 size={14} />, danger: true, onSelect: () => setDeleting(true) }]} />
+        )}
+      />
+      {editing && <ProjectDialog open onOpenChange={setEditing} project={p} />}
+      <ConfirmDialog
+        open={deleting} onOpenChange={setDeleting} title={`Delete “${p.name}”?`} confirmLabel="Delete project" loading={del.isPending}
+        description={<>This permanently deletes the project, its {p.taskCount} task{p.taskCount === 1 ? '' : 's'}, memberships and activity. This cannot be undone.</>}
+        onConfirm={() => del.mutate(p.id, { onSuccess: () => { toast.success(`Project “${p.name}” deleted`); nav('/projects', { replace: true }); }, onError: (e) => { setDeleting(false); toast.error(errorMessage(e)); } })}
+      />
+    </div>
+  );
+}

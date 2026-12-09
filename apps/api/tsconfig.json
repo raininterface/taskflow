@@ -1,0 +1,3 @@
+{ "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "module": "ESNext", "types": ["node"], "noEmit": true, "allowImportingTsExtensions": true },
+  "include": ["src", "prisma", "../../tests"] }
