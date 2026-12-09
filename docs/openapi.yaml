@@ -1,0 +1,384 @@
+openapi: 3.1.0
+info:
+  title: TaskFlow API
+  version: 1.0.0
+  description: >
+    REST API of TaskFlow. Authentication uses an opaque session cookie (`tf_session`, HttpOnly, SameSite=Lax,
+    Secure in production). Every mutation (POST/PATCH/DELETE) additionally requires the `X-CSRF-Token` header
+    (obtained from `GET /auth/csrf`) and, when an `Origin` header is sent, it must equal the configured web origin.
+servers:
+  - url: http://localhost:3001/api
+security:
+  - sessionCookie: []
+tags:
+  - { name: Auth }
+  - { name: Projects }
+  - { name: Members }
+  - { name: Tasks }
+  - { name: Dashboard }
+  - { name: System }
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Liveness and database readiness
+      security: []
+      responses:
+        '200': { description: Ready, content: { application/json: { schema: { type: object, properties: { status: { type: string, const: ok } } } } } }
+        '503': { description: Database unavailable }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account and start a session
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RegisterInput' }, example: { name: Eve, email: eve@example.test, password: a-very-long-password } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Validation' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in (sets the session cookie)
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginInput' } } } }
+      responses:
+        '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { description: Invalid email or password (identical for unknown accounts), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/Validation' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Invalidate the current session server-side
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      responses:
+        '204': { description: Signed out }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user
+      responses:
+        '200': { description: Profile, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/csrf:
+    get:
+      tags: [Auth]
+      summary: CSRF token bound to the session
+      responses:
+        '200': { description: Token, content: { application/json: { schema: { type: object, properties: { csrfToken: { type: string } } } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /me:
+    patch:
+      tags: [Auth]
+      summary: Update name and/or email
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateProfileInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Validation' }
+  /projects:
+    get:
+      tags: [Projects]
+      summary: Projects of the current user
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Limit' }]
+      responses:
+        '200': { description: Page of projects, content: { application/json: { schema: { $ref: '#/components/schemas/ProjectPage' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      tags: [Projects]
+      summary: Create a project (caller becomes ADMIN)
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProjectInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Validation' }
+  /projects/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Projects]
+      summary: Read a project
+      responses:
+        '200': { description: Project, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Projects]
+      summary: Update a project (ADMIN)
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProjectInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Project' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Validation' }
+    delete:
+      tags: [Projects]
+      summary: Delete a project and cascade tasks, memberships and activity (ADMIN)
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /projects/{id}/members:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Members]
+      summary: List members
+      responses:
+        '200': { description: Members, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Member' } } } } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Members]
+      summary: Add an existing user by email (ADMIN)
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, format: email }, role: { $ref: '#/components/schemas/Role' } } } } } }
+      responses:
+        '201': { description: Added, content: { application/json: { schema: { $ref: '#/components/schemas/Member' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Validation' }
+  /projects/{id}/members/{userId}:
+    parameters: [{ $ref: '#/components/parameters/Id' }, { name: userId, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      tags: [Members]
+      summary: Change a member role (ADMIN; 409 if it would remove the last admin)
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role], properties: { role: { $ref: '#/components/schemas/Role' } } } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Member' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Members]
+      summary: Remove a member (ADMIN, or a member leaving); their tasks become unassigned in the same transaction
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /tasks:
+    get:
+      tags: [Tasks]
+      summary: List tasks of accessible projects with combined filters
+      description: Families are combined with AND; comma-separated values inside one family are combined with OR. Sorted by createdAt then id.
+      parameters:
+        - { name: search, in: query, schema: { type: string }, description: Case-insensitive title search }
+        - { name: status, in: query, schema: { type: string }, example: 'TODO,IN_PROGRESS' }
+        - { name: priority, in: query, schema: { type: string }, example: HIGH }
+        - { name: projectId, in: query, schema: { type: string } }
+        - { name: assignee, in: query, schema: { type: string }, description: 'User id, `me` or `none`' }
+        - { name: due, in: query, schema: { type: string }, description: 'overdue, today, week, none' }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200': { description: Page of tasks, content: { application/json: { schema: { $ref: '#/components/schemas/TaskPage' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/Validation' }
+    post:
+      tags: [Tasks]
+      summary: Create a task
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateTaskInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Validation' }
+  /tasks/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Tasks]
+      summary: Read a task (404 if the project is not accessible)
+      responses:
+        '200': { description: Task, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Tasks]
+      summary: Update a task; real changes of status, priority or assignee create activity events
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateTaskInput' } } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Task' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Validation' }
+    delete:
+      tags: [Tasks]
+      summary: Delete a task
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /tasks/{id}/activity:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Tasks]
+      summary: Activity history (newest first)
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Limit' }]
+      responses:
+        '200': { description: Page of events, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Activity' } }, page: { type: integer }, limit: { type: integer }, total: { type: integer } } } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Aggregates over all accessible projects (Europe/Paris calendar day)
+      responses:
+        '200': { description: Aggregates, content: { application/json: { schema: { $ref: '#/components/schemas/Dashboard' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: tf_session }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    Csrf: { name: X-CSRF-Token, in: header, required: true, schema: { type: string }, description: Token from GET /auth/csrf }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+  responses:
+    Unauthenticated: { description: No valid session, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Role, CSRF or Origin check failed, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Missing or invisible resource, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Conflict (duplicate, last admin), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Validation: { description: Invalid input, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    RateLimited: { description: Too many attempts, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, examples: [VALIDATION_ERROR] }
+            message: { type: string }
+            fieldErrors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+    Role: { type: string, enum: [ADMIN, MEMBER] }
+    Status: { type: string, enum: [TODO, IN_PROGRESS, DONE] }
+    Priority: { type: string, enum: [LOW, NORMAL, HIGH] }
+    DateOnly: { type: string, format: date, examples: ['2026-12-09'] }
+    User:
+      type: object
+      properties: { id: { type: string, format: uuid }, name: { type: string }, email: { type: string, format: email } }
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties: { name: { type: string, minLength: 1, maxLength: 80 }, email: { type: string, format: email }, password: { type: string, minLength: 12, maxLength: 128 } }
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties: { email: { type: string, format: email }, password: { type: string } }
+    UpdateProfileInput:
+      type: object
+      properties: { name: { type: string, maxLength: 80 }, email: { type: string, format: email } }
+    ProjectInput:
+      type: object
+      properties: { name: { type: string, minLength: 1, maxLength: 80 }, description: { type: [string, 'null'], maxLength: 1000 }, dueDate: { oneOf: [{ $ref: '#/components/schemas/DateOnly' }, { type: 'null' }] } }
+    Project:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        dueDate: { oneOf: [{ $ref: '#/components/schemas/DateOnly' }, { type: 'null' }] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        role: { $ref: '#/components/schemas/Role' }
+        memberCount: { type: integer }
+        taskCount: { type: integer }
+        doneCount: { type: integer }
+    ProjectPage:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/Project' } }, page: { type: integer }, limit: { type: integer }, total: { type: integer } }
+    Member:
+      type: object
+      properties: { userId: { type: string, format: uuid }, name: { type: string }, email: { type: string }, role: { $ref: '#/components/schemas/Role' }, createdAt: { type: string, format: date-time } }
+    CreateTaskInput:
+      type: object
+      required: [projectId, title]
+      properties:
+        projectId: { type: string, format: uuid }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: [string, 'null'], maxLength: 5000 }
+        status: { $ref: '#/components/schemas/Status' }
+        priority: { $ref: '#/components/schemas/Priority' }
+        dueDate: { oneOf: [{ $ref: '#/components/schemas/DateOnly' }, { type: 'null' }] }
+        labels: { type: array, maxItems: 5, items: { type: string, minLength: 1, maxLength: 24 } }
+        assigneeId: { type: [string, 'null'], format: uuid }
+      example: { projectId: 00000000-0000-4000-8000-000000000001, title: Write the report, priority: HIGH, dueDate: '2026-12-16', labels: [docs] }
+    UpdateTaskInput:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: [string, 'null'] }
+        status: { $ref: '#/components/schemas/Status' }
+        priority: { $ref: '#/components/schemas/Priority' }
+        dueDate: { oneOf: [{ $ref: '#/components/schemas/DateOnly' }, { type: 'null' }] }
+        labels: { type: array, items: { type: string } }
+        assigneeId: { type: [string, 'null'], format: uuid, description: Must be a project member }
+    Task:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        key: { type: string, examples: [ALP-7] }
+        projectId: { type: string, format: uuid }
+        projectName: { type: string }
+        assigneeId: { type: [string, 'null'] }
+        assignee: { type: [object, 'null'], properties: { id: { type: string }, name: { type: string } } }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        status: { $ref: '#/components/schemas/Status' }
+        priority: { $ref: '#/components/schemas/Priority' }
+        dueDate: { oneOf: [{ $ref: '#/components/schemas/DateOnly' }, { type: 'null' }] }
+        labels: { type: array, items: { type: string } }
+        overdue: { type: boolean }
+        createdById: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    TaskPage:
+      type: object
+      properties: { items: { type: array, items: { $ref: '#/components/schemas/Task' } }, page: { type: integer }, limit: { type: integer }, total: { type: integer } }
+    Activity:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        taskId: { type: string, format: uuid }
+        actor: { type: object, properties: { id: { type: string }, name: { type: string } } }
+        type: { type: string, enum: [CREATED, STATUS_CHANGED, PRIORITY_CHANGED, ASSIGNEE_CHANGED] }
+        metadata: { type: object }
+        createdAt: { type: string, format: date-time }
+    Dashboard:
+      type: object
+      properties:
+        counts: { type: object, properties: { TODO: { type: integer }, IN_PROGRESS: { type: integer }, DONE: { type: integer } } }
+        total: { type: integer }
+        overdueCount: { type: integer }
+        dueSoonCount: { type: integer }
+        overdue: { type: array, items: { $ref: '#/components/schemas/Task' } }
+        dueSoon: { type: array, items: { $ref: '#/components/schemas/Task' } }
+        today: { $ref: '#/components/schemas/DateOnly' }

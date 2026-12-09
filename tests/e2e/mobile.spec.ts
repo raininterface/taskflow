@@ -27,3 +27,10 @@ test.describe('UX', () => {
     expect(box).toBe(true);
   });
 });
+
+test('mobile board scrolls inside its container without global horizontal overflow', async ({ page, world: w }) => {
+  await signIn(page, 'alice@example.test');
+  await page.goto(`/projects/${w.projectA.id}?view=board`);
+  await expect(page.getByTestId('column-TODO')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

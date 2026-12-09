@@ -1,10 +1,8 @@
 import { defineConfig } from 'vitest/config';
 
-const reporters = (name: string) => ['default', ['junit', { outputFile: `reports/junit/${name}.xml` }]] as never;
-
 export default defineConfig({
   test: {
-    reporters: ['default'],
+    reporters: ['default', ['junit', { outputFile: 'reports/junit/vitest.xml' }]],
     coverage: {
       provider: 'v8',
       reportsDirectory: 'reports/coverage',
@@ -18,7 +16,7 @@ export default defineConfig({
       {
         extends: false,
         test: {
-          name: 'unit', include: ['tests/unit/**/*.test.ts'], environment: 'node', reporters: reporters('unit'),
+          name: 'unit', include: ['tests/unit/**/*.test.ts'], environment: 'node',
         },
       },
       {
@@ -26,7 +24,7 @@ export default defineConfig({
         test: {
           name: 'integration', include: ['tests/integration/**/*.test.ts'], environment: 'node',
           globalSetup: ['tests/fixtures/global-setup.ts'], fileParallelism: false, testTimeout: 30000,
-          hookTimeout: 60000, reporters: reporters('integration'),
+          hookTimeout: 60000,
         },
       },
       {
@@ -34,7 +32,7 @@ export default defineConfig({
         test: {
           name: 'security', include: ['tests/security/**/*.test.ts'], environment: 'node',
           globalSetup: ['tests/fixtures/global-setup.ts'], fileParallelism: false, testTimeout: 30000,
-          hookTimeout: 60000, reporters: reporters('security'),
+          hookTimeout: 60000,
         },
       },
     ],

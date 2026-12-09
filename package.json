@@ -26,6 +26,7 @@
     "quality:report": "node scripts/report-quality/index.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.0",
     "@playwright/test": "^1.65.2",
     "@taskflow/shared": "workspace:*",
@@ -40,6 +41,7 @@
     "supertest": "^7.3.2",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.75.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

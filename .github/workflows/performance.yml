@@ -1,0 +1,23 @@
+name: Performance (full campaign)
+on:
+  workflow_dispatch:
+  release: { types: [published] }
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: grafana/setup-k6-action@v1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @taskflow/api db:generate
+      - name: Record runner
+        run: (uname -a; nproc; free -m; node -v; k6 version) | tee reports-runner.txt
+      - run: pnpm test:perf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: k6-full, path: "reports/k6/\nreports-runner.txt", retention-days: 90 }

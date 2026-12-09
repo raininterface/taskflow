@@ -65,6 +65,7 @@ export function me(req: Request): AuthContext['user'] {
 }
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
+const PRE_SESSION = new Set(['/auth/login', '/auth/register']);
 
 /** Origin check on every mutation; CSRF token required for authenticated mutations. */
 export function csrfProtection(config: Config): RequestHandler {
@@ -72,7 +73,8 @@ export function csrfProtection(config: Config): RequestHandler {
     if (SAFE.has(req.method)) return next();
     const origin = req.headers.origin;
     if (origin !== undefined && origin !== config.webOrigin) return next(forbidden('Origin not allowed'));
-    if (req.auth) {
+    // Login/registration have no CSRF token to present (they create the session); Origin check above applies.
+    if (req.auth && !PRE_SESSION.has(req.path)) {
       const sent = req.headers['x-csrf-token'];
       if (typeof sent !== 'string' || sent !== req.auth.csrfToken) return next(forbidden('Invalid CSRF token'));
     }
