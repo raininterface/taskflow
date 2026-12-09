@@ -1,6 +1,6 @@
 # Quality report
 
-Generated 2026-12-09T13:10:17.644Z from real artifacts — commit `159e071` (+uncommitted changes).
+Generated 2026-12-09T14:07:29.409Z from real artifacts — commit `2173cd7` (+uncommitted changes).
 
 ## Decision: **GO**
 
@@ -10,7 +10,7 @@ Rules: all critical cases passed, no open blocker, line coverage >= 90 %, branch
 |---|---|
 | Critical cases not passed | 0 |
 | Open blocking defects | 0 |
-| Line coverage (scope) | 98.48 % |
+| Line coverage (scope) | 98.49 % |
 | Branch coverage (scope) | 93 % |
 | Performance cases failing | 0 |
 
@@ -29,9 +29,9 @@ Rules: all critical cases passed, no open blocker, line coverage >= 90 %, branch
 
 | Metric | Covered | Total | % |
 |---|---|---|---|
-| lines | 391 | 397 | 98.48 |
-| statements | 461 | 471 | 97.87 |
-| functions | 98 | 99 | 98.98 |
+| lines | 392 | 398 | 98.49 |
+| statements | 462 | 472 | 97.88 |
+| functions | 99 | 100 | 99 |
 | branches | 226 | 243 | 93 |
 
 ## Performance (k6)

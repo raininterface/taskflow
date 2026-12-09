@@ -21,7 +21,7 @@ export const CATALOG = [
   R('U-08', 'TASK-02', 'C', 'A task due today is not overdue.', 'due 2026-12-09', '1. Call isOverdue.'),
   R('U-09', 'TASK-02', 'C', 'A DONE task or a task without due date is never overdue.', 'DONE with past date; null date', '1. Call isOverdue for both.'),
   R('U-10', 'DASH-01', 'C', 'Due-soon window: today+7 included, today+8 excluded.', '2026-12-16, 2026-12-17, DONE task', '1. Call isDueSoon on boundary dates.'),
-  R('U-11', 'DASH-01', 'M', 'Aggregates of the 3 statuses are correct.', '6 tasks over 3 statuses; empty list', '1. Call countByStatus.'),
+  R('U-11', 'DASH-01', 'M', 'Aggregates of the 5 workflow statuses are correct.', '8 tasks over 5 statuses; empty list', '1. Call countByStatus.'),
   R('U-12', 'SEARCH-01', 'M', 'Filters AND across families, OR within; search normalized.', "search '  LoGiN ', status [TODO,DONE,TODO]", '1. Call buildFilterSpec and inspect families.'),
   R('U-13', 'TEAM-01', 'C', 'Permission matrix is correct for admin, member and outsider.', '3 roles x 7 actions', '1. Call can(role, action) for each cell.'),
   R('U-14', 'TASK-01', 'M', 'Labels are normalized, unique and bounded (5 labels, 24 chars).', "[' Auth ','auth','AUTH','Backend','']", '1. Parse with labelsSchema at and beyond limits.'),

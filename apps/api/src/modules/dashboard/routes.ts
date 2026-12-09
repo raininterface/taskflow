@@ -28,10 +28,10 @@ export function dashboardRouter({ db, clock }: Deps) {
       db.task.findMany({ where: overdueWhere, include: taskInclude, orderBy: order, take: 10 }),
       db.task.findMany({ where: soonWhere, include: taskInclude, orderBy: order, take: 10 }),
     ]);
-    const counts: Record<Status, number> = { TODO: 0, IN_PROGRESS: 0, DONE: 0 };
+    const counts: Record<Status, number> = { BACKLOG: 0, TODO: 0, IN_PROGRESS: 0, IN_REVIEW: 0, DONE: 0 };
     for (const g of groups) counts[g.status] = g._count._all;
     const body: DashboardDto = {
-      counts, total: counts.TODO + counts.IN_PROGRESS + counts.DONE, overdueCount, dueSoonCount,
+      counts, total: Object.values(counts).reduce((a, b) => a + b, 0), overdueCount, dueSoonCount,
       overdue: overdue.map((t) => taskDto(t, today)), dueSoon: dueSoon.map((t) => taskDto(t, today)), today,
     };
     res.json(body);

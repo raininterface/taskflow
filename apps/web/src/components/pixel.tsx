@@ -7,8 +7,10 @@ export const PATTERNS = {
   LOW: ['000', '010', '000'],
   NORMAL: ['010', '111', '010'],
   HIGH: ['111', '111', '111'],
+  BACKLOG: ['10101', '00000', '10001', '00000', '10101'],
   TODO: ['01110', '10001', '10001', '10001', '01110'],
   IN_PROGRESS: ['01110', '11001', '11001', '11001', '01110'],
+  IN_REVIEW: ['01110', '11101', '11101', '11101', '01110'],
   DONE: ['00001', '00011', '10110', '11100', '01000'],
 } as const;
 export type PatternName = keyof typeof PATTERNS;
@@ -95,9 +97,10 @@ export function Brand({ size = 24, className = '' }: { size?: number; className?
 }
 
 export const PRIORITY_LABEL: Record<Priority, string> = { LOW: 'Low', NORMAL: 'Normal', HIGH: 'High' };
-export const STATUS_LABEL: Record<Status, string> = { TODO: 'To do', IN_PROGRESS: 'In progress', DONE: 'Done' };
+export const STATUS_LABEL: Record<Status, string> = { BACKLOG: 'Backlog', TODO: 'To do', IN_PROGRESS: 'In progress', IN_REVIEW: 'In review', DONE: 'Done' };
 export const STATUS_COLOR: Record<Status, string> = {
-  TODO: 'var(--color-st-todo)', IN_PROGRESS: 'var(--color-st-progress)', DONE: 'var(--color-st-done)',
+  BACKLOG: 'var(--color-st-backlog)', TODO: 'var(--color-st-todo)', IN_PROGRESS: 'var(--color-st-progress)',
+  IN_REVIEW: 'var(--color-st-review)', DONE: 'var(--color-st-done)',
 };
 
 export function PriorityIcon({ priority, size = 14, withLabel = false }: { priority: Priority; size?: number; withLabel?: boolean }) {

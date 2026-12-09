@@ -45,7 +45,9 @@
   --color-accent-solid-hover: #ffffff;
   --color-focus: #d4d4da;
   /* Semantic status colours. */
+  --color-st-backlog: #7c7c86;
   --color-st-todo: #9a9aa3;
+  --color-st-review: #b39cf5;
   --color-st-progress: #e3a64b;
   --color-st-done: #56c08a;
   --color-warning: #e3a64b;

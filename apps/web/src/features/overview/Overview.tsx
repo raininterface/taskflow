@@ -70,7 +70,7 @@ function StatusSummary({ d }: { d: DashboardDto }) {
       </div>
       <div className="flex items-center gap-3 border-t border-line px-4 py-3">
         <div role="progressbar" aria-label="Overall progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
-          {d.total > 0 && STATUSES.filter((s) => s !== 'TODO').map((s) => <span key={s} className="h-full" style={{ width: `${(d.counts[s] / d.total) * 100}%`, background: STATUS_COLOR[s] }} />)}
+          {d.total > 0 && STATUSES.filter((s) => s !== 'TODO' && s !== 'BACKLOG').map((s) => <span key={s} className="h-full" style={{ width: `${(d.counts[s] / d.total) * 100}%`, background: STATUS_COLOR[s] }} />)}
         </div>
         <span className="tnum shrink-0 text-xs text-fg-2">{d.counts.DONE} of {d.total} done · {pct}%</span>
       </div>

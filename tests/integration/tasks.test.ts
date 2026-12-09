@@ -70,13 +70,13 @@ describe('TASK', () => {
   it('I-11 dashboard aggregates are recomputed after a mutation and exclude other projects', async () => {
     const s = await login(app, 'alice@example.test');
     const first = (await s.get('/api/dashboard')).body;
-    expect(first.counts).toEqual({ TODO: 4, IN_PROGRESS: 1, DONE: 1 });
+    expect(first.counts).toEqual({ BACKLOG: 0, TODO: 4, IN_PROGRESS: 1, IN_REVIEW: 0, DONE: 1 });
     expect(first).toMatchObject({ total: 6, overdueCount: 1, dueSoonCount: 2, today: '2026-12-09' });
     await s.patch(`/api/tasks/${w.tasks.overdue!.id}`, { status: 'DONE' });
     const created = await s.post('/api/tasks', { projectId: w.projectA.id, title: 'Late', dueDate: '2026-12-01' });
     expect(created.body.overdue).toBe(true);
     const second = (await s.get('/api/dashboard')).body;
-    expect(second.counts).toEqual({ TODO: 4, IN_PROGRESS: 1, DONE: 2 });
+    expect(second.counts).toEqual({ BACKLOG: 0, TODO: 4, IN_PROGRESS: 1, IN_REVIEW: 0, DONE: 2 });
     expect(second.overdueCount).toBe(1);
     expect(second.overdue.map((t: { title: string }) => t.title)).toEqual(['Late']);
     const charlie = await login(app, 'charlie@example.test');

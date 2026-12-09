@@ -278,7 +278,7 @@ components:
             message: { type: string }
             fieldErrors: { type: object, additionalProperties: { type: array, items: { type: string } } }
     Role: { type: string, enum: [ADMIN, MEMBER] }
-    Status: { type: string, enum: [TODO, IN_PROGRESS, DONE] }
+    Status: { type: string, enum: [BACKLOG, TODO, IN_PROGRESS, IN_REVIEW, DONE] }
     Priority: { type: string, enum: [LOW, NORMAL, HIGH] }
     DateOnly: { type: string, format: date, examples: ['2026-12-09'] }
     User:
@@ -375,7 +375,7 @@ components:
     Dashboard:
       type: object
       properties:
-        counts: { type: object, properties: { TODO: { type: integer }, IN_PROGRESS: { type: integer }, DONE: { type: integer } } }
+        counts: { type: object, properties: { BACKLOG: { type: integer }, TODO: { type: integer }, IN_PROGRESS: { type: integer }, IN_REVIEW: { type: integer }, DONE: { type: integer } } }
         total: { type: integer }
         overdueCount: { type: integer }
         dueSoonCount: { type: integer }

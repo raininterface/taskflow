@@ -37,14 +37,14 @@ async function main() {
       members: { create: [{ userId: charlie.id, role: 'ADMIN' }, { userId: alice.id, role: 'MEMBER' }] },
     },
   });
-  const rows: [typeof website, string, 'TODO' | 'IN_PROGRESS' | 'DONE', 'LOW' | 'NORMAL' | 'HIGH', number | null, string[], string | null, typeof alice][] = [
+  const rows: [typeof website, string, 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE', 'LOW' | 'NORMAL' | 'HIGH', number | null, string[], string | null, typeof alice][] = [
     [website, 'Design navigation', 'TODO', 'NORMAL', 2, ['design'], alice.id, alice],
     [website, 'Review mobile layout', 'TODO', 'LOW', 5, ['design'], bob.id, alice],
-    [website, 'Write API documentation', 'TODO', 'NORMAL', 9, ['docs'], null, alice],
+    [website, 'Write API documentation', 'BACKLOG', 'NORMAL', 9, ['docs'], null, alice],
     [website, 'Fix broken footer links', 'TODO', 'HIGH', -2, ['bug'], bob.id, alice],
     [website, 'Implement authentication flow', 'IN_PROGRESS', 'HIGH', 1, ['auth', 'backend'], bob.id, alice],
     [website, 'Create design tokens', 'IN_PROGRESS', 'NORMAL', 0, ['design'], alice.id, alice],
-    [website, 'Integrate API client', 'IN_PROGRESS', 'HIGH', 7, ['frontend'], null, bob],
+    [website, 'Integrate API client', 'IN_REVIEW', 'HIGH', 7, ['frontend'], null, bob],
     [website, 'Initialize project', 'DONE', 'NORMAL', -4, [], alice.id, alice],
     [website, 'Configure database', 'DONE', 'HIGH', -3, ['backend'], bob.id, alice],
     [website, 'Set up CI pipeline', 'DONE', 'HIGH', -2, ['ci'], alice.id, alice],

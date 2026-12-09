@@ -29,7 +29,7 @@ export function isDueSoon(task: { dueDate: string | null; status: Status }, toda
 }
 
 export function countByStatus(tasks: { status: Status }[]): Record<Status, number> {
-  const c: Record<Status, number> = { TODO: 0, IN_PROGRESS: 0, DONE: 0 };
+  const c: Record<Status, number> = { BACKLOG: 0, TODO: 0, IN_PROGRESS: 0, IN_REVIEW: 0, DONE: 0 };
   for (const t of tasks) c[t.status] += 1;
   return c;
 }

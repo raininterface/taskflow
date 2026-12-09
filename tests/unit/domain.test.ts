@@ -33,10 +33,10 @@ describe('DASH-01 dashboard rules', () => {
     expect(isDueSoon({ dueDate: '2026-12-08', status: 'TODO' }, TODAY)).toBe(false);
     expect(isDueSoon({ dueDate: '2026-12-10', status: 'DONE' }, TODAY)).toBe(false);
   });
-  it('U-11 aggregates the three statuses', () => {
+  it('U-11 aggregates every workflow status', () => {
     const s = (...v: Status[]) => v.map((status) => ({ status }));
-    expect(countByStatus(s('TODO', 'TODO', 'IN_PROGRESS', 'DONE', 'DONE', 'DONE'))).toEqual({ TODO: 2, IN_PROGRESS: 1, DONE: 3 });
-    expect(countByStatus([])).toEqual({ TODO: 0, IN_PROGRESS: 0, DONE: 0 });
+    expect(countByStatus(s('BACKLOG', 'TODO', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE', 'DONE', 'DONE'))).toEqual({ BACKLOG: 1, TODO: 2, IN_PROGRESS: 1, IN_REVIEW: 1, DONE: 3 });
+    expect(countByStatus([])).toEqual({ BACKLOG: 0, TODO: 0, IN_PROGRESS: 0, IN_REVIEW: 0, DONE: 0 });
   });
 });
 

@@ -13,8 +13,10 @@ enum Role {
 }
 
 enum Status {
+  BACKLOG
   TODO
   IN_PROGRESS
+  IN_REVIEW
   DONE
 }
 

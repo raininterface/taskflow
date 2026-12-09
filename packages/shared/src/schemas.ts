@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const STATUSES = ['TODO', 'IN_PROGRESS', 'DONE'] as const;
+export const STATUSES = ['BACKLOG', 'TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'] as const;
 export const PRIORITIES = ['LOW', 'NORMAL', 'HIGH'] as const;
 export const ROLES = ['ADMIN', 'MEMBER'] as const;
 
