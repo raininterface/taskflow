@@ -14,13 +14,13 @@ function Column({ status, tasks, children, onAdd }: { status: Status; tasks: Tas
   return (
     <section
       ref={setNodeRef} aria-label={STATUS_LABEL[status]} data-testid={`column-${status}`}
-      className={`t-hover flex h-full w-[300px] shrink-0 flex-col gap-1.5 rounded-lg border p-1 ${isOver ? 'border-accent/50 bg-accent/[0.05]' : 'border-line bg-white/[0.015]'}`}
+      className={`t-hover flex w-[300px] shrink-0 flex-col gap-1.5 rounded-lg border p-1 ${isOver ? 'border-accent/50 bg-accent/[0.05]' : 'border-line bg-white/[0.015]'}`}
     >
       <header className="flex h-9 items-center gap-2 px-2.5 text-[13px] font-medium">
         <StatusIcon status={status} size={14} />{STATUS_LABEL[status]}
         <span className="tnum ml-auto min-w-[22px] rounded-xs bg-white/[0.06] px-1.5 text-center text-[11px] leading-5 text-fg-2" aria-label={`${tasks.length} tasks`}>{tasks.length}</span>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto scroll-thin">{children}</div>
+      <div className="flex flex-1 flex-col gap-1.5">{children}</div>
       <Button variant="ghost" size="sm" className="h-8 justify-start rounded-md px-2.5 text-fg-2" onClick={onAdd}><Plus size={14} aria-hidden="true" />Add task<span className="sr-only"> to {STATUS_LABEL[status]}</span></Button>
     </section>
   );
@@ -44,7 +44,7 @@ export function Board({ tasks, selectedId, pendingIds, onStatus, onAdd }: {
   return (
     <LayoutGroup>
       <DndContext sensors={sensors} onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))} onDragEnd={onEnd} onDragCancel={() => setActiveId(null)}>
-        <div data-testid="board-scroll" className="relative -mx-8 flex h-[max(440px,calc(100dvh-17rem))] gap-3 overflow-x-auto px-8 pb-2 scroll-thin max-lg:-mx-6 max-lg:px-6 max-md:-mx-4 max-md:px-4">
+        <div data-testid="board-scroll" className="relative -mx-8 flex min-h-[420px] items-stretch gap-3 overflow-x-auto px-8 pb-2 scroll-thin max-lg:-mx-6 max-lg:px-6 max-md:-mx-4 max-md:px-4">
           {STATUSES.map((s) => {
             const col = tasks.filter((t) => t.status === s);
             return (

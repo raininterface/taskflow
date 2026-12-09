@@ -15,7 +15,7 @@ export type PatternName = keyof typeof PATTERNS;
 
 const STEP = 5;
 /** Whole-glyph pop: first and last cell start at most this far apart, so the glyph reads as one gesture. */
-const POP_SPAN_MS = 120;
+const POP_SPAN_MS = 260;
 const PRIORITY_PATTERNS: Record<string, true> = { LOW: true, NORMAL: true, HIGH: true };
 const INACTIVE = 'var(--color-pixel-off)';
 
