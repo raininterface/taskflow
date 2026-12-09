@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { MoreHorizontal, Plus, Trash2, UserCog } from 'lucide-react';
+import { ChevronDown, MoreHorizontal, Plus, Trash2, UserCog } from 'lucide-react';
 import { emailSchema, ROLES } from '@taskflow/shared';
 import type { MemberDto, Role } from '@taskflow/shared';
 import { ProjectMarker } from '../../components/pixel.tsx';
@@ -70,13 +70,16 @@ export function TeamPage() {
             <div className="mb-4 flex items-center gap-2">
               <ProjectMarker id={selected ?? ''} name={project?.name} size={20} />
               <label className="sr-only" htmlFor="team-project">Project</label>
-              <select id="team-project" value={selected} onChange={(e) => setSelected(e.target.value)} className="t-hover h-8 rounded-sm border border-line-strong bg-canvas px-2 text-[13px] hover:border-white/20 max-md:h-10">
-                {items.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
-              {project && <span className="text-xs text-fg-2">Your role: {project.role === 'ADMIN' ? 'Admin' : 'Member'}</span>}
+              <div className="relative">
+                <select id="team-project" value={selected} onChange={(e) => setSelected(e.target.value)} className="t-hover h-8 appearance-none rounded-sm border border-line-strong bg-canvas pl-2.5 pr-8 text-[13px] hover:border-white/20 focus-visible:border-fg-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/[0.07] max-md:h-10">
+                  {items.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+                <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-3" aria-hidden="true" />
+              </div>
+              {project && <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-fg-2">Your role: {project.role === 'ADMIN' ? 'Admin' : 'Member'}</span>}
             </div>
             {members.isPending ? <Skeleton className="h-40" /> : members.isError ? <ErrorState message={errorMessage(members.error)} onRetry={() => void members.refetch()} /> : (
-              <div className="overflow-hidden rounded-md border border-line" role="table" aria-label="Project members">
+              <div className="overflow-hidden rounded-lg border border-line bg-white/[0.015]" role="table" aria-label="Project members">
                 <div role="row" className="grid h-10 grid-cols-[1.2fr_1.3fr_.7fr_40px] items-center gap-4 border-b border-line bg-white/[0.025] px-4 text-xs text-fg-2 max-md:grid-cols-[1fr_auto_44px]">
                   <span role="columnheader">Member</span><span role="columnheader" className="max-md:hidden">Email address</span><span role="columnheader">Role</span><span role="columnheader" className="sr-only">Actions</span>
                 </div>

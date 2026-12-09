@@ -66,16 +66,16 @@ export function ProjectsPage() {
         <div className="grow" />
         <Button variant="primary" onClick={() => setCreating(true)}><Plus size={15} aria-hidden="true" />New project</Button>
       </div>
-      {projects.isPending ? <div className="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[196px] rounded-md" />)}</div>
+      {projects.isPending ? <div className="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[196px] rounded-lg" />)}</div>
         : projects.isError ? <ErrorState message={errorMessage(projects.error)} onRetry={() => void projects.refetch()} />
         : items.length === 0 ? <EmptyState title="No projects yet" description="A project is a shared board: add tasks, invite teammates, assign work and set due dates." action={<Button variant="primary" onClick={() => setCreating(true)}><Plus size={15} aria-hidden="true" />Create a project</Button>} />
         : (
           <ul className="grid grid-cols-3 gap-3 max-[1100px]:grid-cols-2 max-md:grid-cols-1">
             {items.map((p) => (
-              <li key={p.id} className="t-hover relative flex flex-col rounded-md border border-line bg-white/[0.015] p-5 hover:border-line-strong hover:bg-white/[0.03]" data-testid="project-card">
+              <li key={p.id} className="t-hover relative flex flex-col rounded-lg border border-line bg-white/[0.015] p-5 hover:border-line-strong hover:bg-white/[0.03]" data-testid="project-card">
                 <div className="flex items-center gap-3">
                   <ProjectMarker id={p.id} name={p.name} size={28} />
-                  <h2 className="min-w-0 flex-1 truncate text-[15px] font-medium"><Link to={`/projects/${p.id}`} className="rounded-xs after:absolute after:inset-0 after:rounded-md after:content-['']">{p.name}</Link></h2>
+                  <h2 className="min-w-0 flex-1 truncate text-[15px] font-medium"><Link to={`/projects/${p.id}`} className="rounded-xs after:absolute after:inset-0 after:rounded-lg after:content-['']">{p.name}</Link></h2>
                   <ChevronRight size={16} className="text-fg-3" aria-hidden="true" />
                 </div>
                 <p className="mb-5 mt-3 line-clamp-2 min-h-10 text-[13px] text-fg-2">{p.description || 'No description.'}</p>

@@ -102,7 +102,7 @@ function ComposerForm({ defaults, onDone }: { defaults: ComposerDefaults; onDone
         <TextInput label="Due date" type="date" error={errors.dueDate?.message} {...register('dueDate')} />
         <TextInput label="Labels" placeholder="bug, backend" hint="Comma-separated, up to 5." {...register('labels')} />
       </div>
-      <div className="flex justify-end gap-2">
+      <div className="mt-4 flex justify-end gap-2 border-t border-line pt-4">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" loading={create.isPending}>Create task</Button>
       </div>

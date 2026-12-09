@@ -1,7 +1,7 @@
 import { forwardRef, useId } from 'react';
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 
-const BASE = 't-hover w-full rounded-sm border bg-canvas px-3 text-sm text-fg placeholder:text-fg-3 hover:border-white/20 disabled:opacity-50';
+const BASE = 't-hover w-full rounded-sm border bg-canvas px-3 text-sm text-fg placeholder:text-fg-3 hover:border-white/20 disabled:opacity-50 focus-visible:border-fg-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/[0.07]';
 
 export function Field({ label, error, hint, children, htmlFor }: {
   label: string; error?: string; hint?: string; htmlFor: string; children: ReactNode;
@@ -55,7 +55,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search tasks…', 
   return (
     <input
       type="search" aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)}
-      className="t-hover h-8 w-full min-w-36 rounded-sm border border-line-strong bg-canvas px-3 text-[13px] text-fg placeholder:text-fg-3 hover:border-white/20 max-md:h-10"
+      className="t-hover h-8 w-full min-w-36 rounded-sm border border-line-strong bg-canvas px-3 text-[13px] text-fg placeholder:text-fg-3 hover:border-white/20 focus-visible:border-fg-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/[0.07] max-md:h-10"
     />
   );
 }

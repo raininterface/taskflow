@@ -14,7 +14,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, Props>(function Native
       <div className="relative">
         <select
           ref={ref} id={fid} aria-invalid={error ? true : undefined}
-          className={`t-hover h-10 w-full appearance-none rounded-sm border bg-canvas pl-3 pr-8 text-sm text-fg hover:border-white/20 disabled:opacity-50 ${error ? 'border-danger' : 'border-line-strong'} ${className}`}
+          className={`t-hover h-10 w-full appearance-none rounded-sm border bg-canvas pl-3 pr-8 text-sm text-fg hover:border-white/20 disabled:opacity-50 focus-visible:border-fg-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/[0.07] ${error ? 'border-danger' : 'border-line-strong'} ${className}`}
           {...rest}
         >
           {children}

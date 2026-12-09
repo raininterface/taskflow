@@ -48,10 +48,10 @@ export function Modal({ open, onOpenChange, title, description, children, width 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="overlay-anim fixed inset-0 z-50 bg-black/60" />
+        <Dialog.Overlay className="overlay-anim fixed inset-0 z-50 bg-black/50 backdrop-blur-[4px]" />
         <Dialog.Content
           {...returnFocus}
-          className={`modal-anim fixed left-1/2 top-1/2 z-50 max-h-[92dvh] w-[calc(100vw-24px)] ${width} -translate-x-1/2 -translate-y-1/2 overflow-auto overscroll-contain rounded-lg border border-line-strong bg-surface p-6 shadow-float scroll-thin`}
+          className={`modal-anim fixed left-1/2 top-1/2 z-50 max-h-[92dvh] w-[calc(100vw-24px)] ${width} -translate-x-1/2 -translate-y-1/2 overflow-auto overscroll-contain rounded-xl border border-line-strong bg-surface p-6 shadow-float scroll-thin`}
         >
           <div className="mb-4 flex items-start gap-3">
             <div className="min-w-0 flex-1">
