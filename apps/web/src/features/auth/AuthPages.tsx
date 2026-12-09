@@ -15,11 +15,11 @@ import { AlertTriangle } from 'lucide-react';
 function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle: string; children: React.ReactNode; footer: React.ReactNode }) {
   return (
     <div className="grid h-full bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-      <main className="relative flex min-h-0 flex-col overflow-y-auto px-6 py-8 scroll-thin">
+      <main className="relative flex min-h-0 flex-col overflow-y-auto px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] scroll-thin">
         {/* Faint pixel grid, fading out towards the form. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgb(255_255_255/0.09)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_30%_0%,black,transparent_70%)]" />
         <Brand size={26} loop className="relative" />
-        <div className="relative z-10 m-auto w-full max-w-[360px] py-10">
+        <div className="relative z-10 m-auto w-full max-w-[360px] py-10 max-lg:mx-auto max-lg:mb-0 max-lg:mt-[12vh] max-lg:py-0">
           <p className="mb-6 text-[13px] font-medium text-fg-2">Plan, assign and ship work together.</p>
           <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
           <p className="mb-8 mt-1.5 text-fg-2">{subtitle}</p>
