@@ -72,7 +72,7 @@ export function TaskWorkspace({ projectId, mine, header, toolbarExtra }: { proje
       {tasks.isPending ? (
         <div role="status" aria-label="Loading tasks">
           {f.view === 'board'
-            ? <div className="grid grid-cols-3 gap-3 max-md:grid-cols-1">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[320px] rounded-lg" />)}</div>
+            ? <div className="flex gap-3 overflow-hidden">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[320px] w-[300px] shrink-0 rounded-lg" />)}</div>
             : <div className="overflow-hidden rounded-md border border-line">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="flex h-11 items-center gap-3 border-b border-line px-3 last:border-b-0"><Skeleton className="size-4" /><Skeleton className="h-3 w-1/3" /></div>)}</div>}
         </div>
       ) : tasks.isError ? (

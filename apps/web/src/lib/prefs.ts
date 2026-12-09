@@ -3,7 +3,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 export type View = 'board' | 'list';
 interface Prefs { sidebarOpen: boolean; defaultView: View }
 const KEY = 'taskflow.prefs';
-const DEFAULTS: Prefs = { sidebarOpen: true, defaultView: 'list' };
+const DEFAULTS: Prefs = { sidebarOpen: true, defaultView: 'board' };
 const listeners = new Set<() => void>();
 let cache: Prefs | null = null;
 

@@ -91,6 +91,16 @@ button:disabled { cursor: not-allowed; }
 .t-press { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 160ms var(--ease-out); }
 .t-press:active:not(:disabled) { transform: scale(0.97); }
 
+/* ---------- Pixel glyph micro-animations ---------- */
+/* Active cells pop in one after another. Plays (1) once when a status/priority really changes, (2) on hover of a
+   card/row (hover devices only, short and quiet). Transform + opacity only. */
+@keyframes px-pop { from { opacity: 0.15; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+.px-cell { transform-box: fill-box; transform-origin: center; }
+.px-changed .px-cell { animation: px-pop 320ms var(--ease-out) both; animation-delay: calc(var(--i) * 22ms); }
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .px-cell, .t-hover:hover .px-cell { animation: px-pop 220ms var(--ease-out) both; animation-delay: calc(var(--i) * 14ms); }
+}
+
 /* ---------- Shell: sidebar collapse ---------- */
 /* The slot animates its width (interruptible CSS transition, retargets mid-flight); the 240px inner column
    never reflows, it only slides/fades, so labels never pop. Keyboard toggles set data-instant: no animation. */

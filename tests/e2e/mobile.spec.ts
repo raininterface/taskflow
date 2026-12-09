@@ -3,7 +3,7 @@ import { test, expect, signIn, db } from './helpers.ts';
 test.describe('UX', () => {
   test('E-12 mobile: keyboard-operable status change without drag and drop, focus restored', async ({ page, world: w }) => {
     await signIn(page, 'alice@example.test');
-    await page.goto('/tasks');
+    await page.goto('/tasks?view=list');
     // On mobile the primary navigation lives in a drawer opened from the top bar.
     await page.getByRole('button', { name: 'Open navigation' }).click();
     await expect(page.getByRole('dialog', { name: 'Navigation' }).getByRole('navigation', { name: 'Primary' })).toBeVisible();
@@ -25,7 +25,7 @@ test.describe('UX', () => {
     // Close and verify focus returns to the opener, with the list preserved.
     await panel.getByRole('button', { name: 'Close task detail' }).click();
     await expect(panel).toHaveCount(0);
-    await expect(page).toHaveURL(/\/tasks$/);
+    await expect(page).toHaveURL(/\/tasks(\?view=list)?$/);
     await expect(link).toBeFocused();
     const box = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
     expect(box).toBe(true);

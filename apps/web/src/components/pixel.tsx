@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Priority, Status } from '@taskflow/shared';
 
 /** Pixel matrices for priority (monochrome signal) and status glyphs. */
@@ -23,19 +25,29 @@ interface PixelMarkProps {
   /** Accessible name; the mark is decorative (aria-hidden) when omitted. */
   label?: string;
   className?: string;
+  /** Increment to replay the one-shot "pop" of the active cells (used when the value changes). */
+  popKey?: number;
 }
 
-export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showInactive = true, label, className }: PixelMarkProps) {
+/** Counts value changes after the first render, so a glyph can pop once when its value really changes. */
+export function useChangeKey(value: unknown): number {
+  const prev = useRef(value);
+  const [n, setN] = useState(0);
+  useEffect(() => { if (prev.current !== value) { prev.current = value; setN((c) => c + 1); } }, [value]);
+  return n;
+}
+
+export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showInactive = true, label, className, popKey = 0 }: PixelMarkProps) {
   const rows = PATTERNS[pattern];
   const n = rows.length;
   const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
   return (
-    <svg {...a11y} className={`shrink-0 ${className ?? ''}`} width={size} height={size} viewBox={`0 0 ${n * STEP} ${n * STEP}`} data-pixel={pattern}>
+    <svg key={popKey} {...a11y} className={`shrink-0 ${popKey > 0 ? 'px-changed' : ''} ${className ?? ''}`} width={size} height={size} viewBox={`0 0 ${n * STEP} ${n * STEP}`} data-pixel={pattern}>
       {rows.flatMap((row, y) =>
         [...row].map((v, x) => {
           const on = v === '1';
           if (!on && !showInactive) return null;
-          return <rect key={`${x}-${y}`} x={x * STEP + 1} y={y * STEP + 1} width={3} height={3} fill={on ? color : INACTIVE} data-on={on} />;
+          return <rect key={`${x}-${y}`} className={on ? 'px-cell' : undefined} style={{ '--i': y * n + x } as CSSProperties} x={x * STEP + 1} y={y * STEP + 1} width={3} height={3} fill={on ? color : INACTIVE} data-on={on} />;
         }),
       )}
     </svg>
@@ -78,18 +90,20 @@ export const STATUS_COLOR: Record<Status, string> = {
 };
 
 export function PriorityIcon({ priority, size = 14, withLabel = false }: { priority: Priority; size?: number; withLabel?: boolean }) {
+  const popKey = useChangeKey(priority);
   return (
     <span className="inline-flex items-center gap-1.5">
-      <PixelMark pattern={priority} size={size} color="var(--color-fg-2)" label={withLabel ? undefined : `Priority: ${PRIORITY_LABEL[priority]}`} />
+      <PixelMark pattern={priority} size={size} color="var(--color-fg-2)" popKey={popKey} label={withLabel ? undefined : `Priority: ${PRIORITY_LABEL[priority]}`} />
       {withLabel && <span>{PRIORITY_LABEL[priority]}</span>}
     </span>
   );
 }
 
 export function StatusIcon({ status, size = 16, withLabel = false }: { status: Status; size?: number; withLabel?: boolean }) {
+  const popKey = useChangeKey(status);
   return (
     <span className="inline-flex items-center gap-2">
-      <PixelMark pattern={status} size={size} color={STATUS_COLOR[status]} showInactive={false} label={withLabel ? undefined : `Status: ${STATUS_LABEL[status]}`} />
+      <PixelMark pattern={status} size={size} color={STATUS_COLOR[status]} showInactive={false} popKey={popKey} label={withLabel ? undefined : `Status: ${STATUS_LABEL[status]}`} />
       {withLabel && <span>{STATUS_LABEL[status]}</span>}
     </span>
   );

@@ -127,7 +127,7 @@ test.describe('TASK', () => {
 test.describe('SEARCH', () => {
   test('E-10 combined search and filters produce an empty state, then reset', async ({ page, world: _w }) => {
     await signIn(page, 'alice@example.test');
-    await page.goto('/tasks');
+    await page.goto('/tasks?view=list');
     await expect(page.getByTestId('task-row')).toHaveCount(6);
     await page.getByRole('searchbox', { name: 'Search tasks' }).fill('LOGIN');
     await expect(page.getByTestId('task-row')).toHaveCount(1);
