@@ -44,7 +44,7 @@ export function Board({ tasks, selectedId, pendingIds, onStatus, onAdd }: {
   return (
     <LayoutGroup>
       <DndContext sensors={sensors} onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))} onDragEnd={onEnd} onDragCancel={() => setActiveId(null)}>
-        <div data-testid="board-scroll" className="relative flex h-[max(440px,calc(100dvh-17rem))] gap-3 overflow-x-auto pb-2 scroll-thin">
+        <div data-testid="board-scroll" className="relative -mx-8 flex h-[max(440px,calc(100dvh-17rem))] gap-3 overflow-x-auto px-8 pb-2 scroll-thin max-lg:-mx-6 max-lg:px-6 max-md:-mx-4 max-md:px-4">
           {STATUSES.map((s) => {
             const col = tasks.filter((t) => t.status === s);
             return (

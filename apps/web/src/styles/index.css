@@ -91,15 +91,15 @@ button:disabled { cursor: not-allowed; }
 .t-press { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 160ms var(--ease-out); }
 .t-press:active:not(:disabled) { transform: scale(0.97); }
 
-/* ---------- Pixel glyph micro-animations ---------- */
-/* Active cells pop in one after another. Plays (1) once when a status/priority really changes, (2) on hover of a
-   card/row (hover devices only, short and quiet). Transform + opacity only. */
-@keyframes px-pop { from { opacity: 0.15; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+/* ---------- Pixel glyph micro-animation ---------- */
+/* Plays once, only when a status/priority really changes (occasional action, purpose: state indication).
+   No hover or load animation: those fire dozens of times a day. Cells share one 120ms window (--d is set per cell),
+   so the glyph pops as one gesture. Transform + opacity only; reduced motion keeps a plain fade. */
+@keyframes px-pop { from { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes px-fade { from { opacity: 0; } }
 .px-cell { transform-box: fill-box; transform-origin: center; }
-.px-changed .px-cell { animation: px-pop 320ms var(--ease-out) both; animation-delay: calc(var(--i) * 22ms); }
-@media (hover: hover) and (pointer: fine) {
-  .group:hover .px-cell, .t-hover:hover .px-cell { animation: px-pop 220ms var(--ease-out) both; animation-delay: calc(var(--i) * 14ms); }
-}
+.px-changed .px-cell { animation: px-pop 260ms var(--ease-out) var(--d, 0ms) both; }
+@media (prefers-reduced-motion: reduce) { .px-changed .px-cell { animation: px-fade 160ms ease-out both; } }
 
 /* ---------- Shell: sidebar collapse ---------- */
 /* The slot animates its width (interruptible CSS transition, retargets mid-flight); the 240px inner column

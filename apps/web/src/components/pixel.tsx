@@ -14,6 +14,9 @@ export const PATTERNS = {
 export type PatternName = keyof typeof PATTERNS;
 
 const STEP = 5;
+/** Whole-glyph pop: first and last cell start at most this far apart, so the glyph reads as one gesture. */
+const POP_SPAN_MS = 120;
+const PRIORITY_PATTERNS: Record<string, true> = { LOW: true, NORMAL: true, HIGH: true };
 const INACTIVE = 'var(--color-pixel-off)';
 
 interface PixelMarkProps {
@@ -41,13 +44,21 @@ export function PixelMark({ pattern, size = 16, color = 'var(--color-fg)', showI
   const rows = PATTERNS[pattern];
   const n = rows.length;
   const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': true as const };
+  // Pop order: priority glyphs grow outward from the centre (a level rising), status glyphs draw in reading order.
+  const c = (n - 1) / 2;
+  const active = rows.flatMap((row, y) => [...row].flatMap((v, x) => (v === '1' ? [{ x, y }] : [])));
+  const order = [...active].sort((a, b) => (pattern in PRIORITY_PATTERNS ? Math.hypot(a.x - c, a.y - c) - Math.hypot(b.x - c, b.y - c) : a.y * n + a.x - (b.y * n + b.x)));
+  const delayOf = (x: number, y: number) => {
+    const i = order.findIndex((o) => o.x === x && o.y === y);
+    return order.length > 1 ? Math.round((i / (order.length - 1)) * POP_SPAN_MS) : 0;
+  };
   return (
     <svg key={popKey} {...a11y} className={`shrink-0 ${popKey > 0 ? 'px-changed' : ''} ${className ?? ''}`} width={size} height={size} viewBox={`0 0 ${n * STEP} ${n * STEP}`} data-pixel={pattern}>
       {rows.flatMap((row, y) =>
         [...row].map((v, x) => {
           const on = v === '1';
           if (!on && !showInactive) return null;
-          return <rect key={`${x}-${y}`} className={on ? 'px-cell' : undefined} style={{ '--i': y * n + x } as CSSProperties} x={x * STEP + 1} y={y * STEP + 1} width={3} height={3} fill={on ? color : INACTIVE} data-on={on} />;
+          return <rect key={`${x}-${y}`} className={on ? 'px-cell' : undefined} style={on ? ({ '--d': `${delayOf(x, y)}ms` } as CSSProperties) : undefined} x={x * STEP + 1} y={y * STEP + 1} width={3} height={3} fill={on ? color : INACTIVE} data-on={on} />;
         }),
       )}
     </svg>
