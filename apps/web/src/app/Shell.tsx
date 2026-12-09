@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import type { Location } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -160,6 +160,22 @@ function NewTaskButton({ projectId }: { projectId?: string }) {
   );
 }
 
+/** Memoised so toggling the sidebar (a Shell state change) does not re-render the whole page behind it. */
+const MainRoutes = memo(function MainRoutes({ location }: { location: Location }) {
+  return (
+      <Routes location={location}>
+        <Route path="/" element={<Overview />} />
+        <Route path="/my-tasks" element={<TasksPage mode="mine" />} />
+        <Route path="/tasks" element={<TasksPage mode="all" />} />
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/projects/:projectId" element={<ProjectPage />} />
+        <Route path="/team" element={<TeamPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="*" element={<Overview />} />
+      </Routes>
+  );
+});
+
 export function Shell() {
   const location = useLocation();
   const [prefs, setPrefs] = usePrefs();
@@ -199,7 +215,8 @@ export function Shell() {
 
   const taskMatch = matchPath('/tasks/:taskId', location.pathname);
   const background = (location.state as { background?: Location } | null)?.background;
-  const mainLocation: Location | undefined = taskMatch ? (background ?? ({ ...location, pathname: '/tasks', search: '', state: null, key: 'bg' } as Location)) : undefined;
+  const fallbackLocation = useMemo(() => ({ ...location, pathname: '/tasks', search: '', state: null, key: 'bg' }) as Location, [location]);
+  const mainLocation: Location | undefined = taskMatch ? (background ?? fallbackLocation) : undefined;
   const pagePath = mainLocation?.pathname ?? location.pathname;
   const projectId = matchPath('/projects/:projectId', pagePath)?.params.projectId;
   const showNewTask = !['/projects', '/team', '/settings'].includes(pagePath);
@@ -222,7 +239,9 @@ export function Shell() {
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface md:rounded-tl-lg md:border-l md:border-t md:border-line">
             <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4 max-md:h-14 max-md:px-2">
               <IconButton ref={drawerOpenerRef} label="Open navigation" className="md:hidden" onClick={() => setDrawerOpen(true)}><Menu size={18} /></IconButton>
-              {!open && <IconButton label="Expand sidebar" shortcut={`${MOD}B`} className="-ml-1.5 max-md:hidden" onClick={() => toggleSidebar(false)}><PanelLeftOpen size={16} /></IconButton>}
+              <div className="sb-toggle-slot shrink-0 max-md:hidden" inert={open}>
+                <IconButton label="Expand sidebar" shortcut={`${MOD}B`} onClick={() => toggleSidebar(false)}><PanelLeftOpen size={16} /></IconButton>
+              </div>
               <Breadcrumb pathname={pagePath} />
               <div className="grow" />
               <IconButton label="Search" className="md:hidden" onClick={() => setPaletteOpen(true)}><Search size={18} /></IconButton>
@@ -230,16 +249,7 @@ export function Shell() {
             </header>
             <div className="flex min-h-0 flex-1">
               <main id="main" tabIndex={-1} className="min-w-0 flex-1 overflow-auto px-8 pb-12 pt-6 outline-none scroll-thin [scrollbar-gutter:stable] max-lg:px-6 max-md:px-4 max-md:pt-4">
-                <Routes location={mainLocation ?? location}>
-                  <Route path="/" element={<Overview />} />
-                  <Route path="/my-tasks" element={<TasksPage mode="mine" />} />
-                  <Route path="/tasks" element={<TasksPage mode="all" />} />
-                  <Route path="/projects" element={<ProjectsPage />} />
-                  <Route path="/projects/:projectId" element={<ProjectPage />} />
-                  <Route path="/team" element={<TeamPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route path="*" element={<Overview />} />
-                </Routes>
+                <MainRoutes location={mainLocation ?? location} />
               </main>
               {taskMatch && <TaskPanel taskId={taskMatch.params.taskId!} background={background} inline={wide} />}
             </div>

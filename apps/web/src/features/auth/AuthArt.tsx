@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { CheckSquare, Home, ListTodo, Users } from 'lucide-react';
 import type { Priority, Status } from '@taskflow/shared';
 import { Logo, PRIORITY_LABEL, PriorityIcon, ProjectMarker, STATUS_LABEL, StatusIcon } from '../../components/pixel.tsx';
