@@ -3,7 +3,9 @@ on:
   push: { branches: [main] }
   pull_request:
 
-concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   DATABASE_URL_TEST: postgresql://taskflow_test:taskflow_test_pw@localhost:5434/taskflow_test
