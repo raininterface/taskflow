@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { emailSchema, loginSchema, passwordSchema, registerSchema, nameSchema } from '@taskflow/shared';
 import { Brand } from '../../components/pixel.tsx';
-import { AppWindow, AsciiFlower } from './AuthArt.tsx';
+import { AppWindow } from './AuthArt.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { TextInput } from '../../components/ui/fields.tsx';
 import { ApiError, errorMessage } from '../../lib/api.ts';
@@ -29,12 +29,11 @@ function AuthLayout({ title, subtitle, children, footer }: { title: string; subt
       </main>
       <div className="hidden p-2 pl-0 lg:block">
         <div className="relative h-full overflow-hidden rounded-xl border border-line bg-surface">
-          <div className="absolute left-12 top-12 max-w-[380px]">
+          <div className="absolute left-12 top-12 max-w-[440px]">
             <p className="text-xl font-semibold leading-snug tracking-tight">One shared board for your team.</p>
             <p className="mt-2 text-[13px] text-fg-2">See what to do, who does it and by when. Move tasks from Backlog to Done, and catch what is overdue before it slips.</p>
           </div>
-          <AsciiFlower className="absolute -top-2 right-4 !text-[14px] !leading-[14px]" />
-          <div className="absolute left-12 top-[330px]"><AppWindow /></div>
+          <div className="absolute left-12 top-[200px]"><AppWindow /></div>
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-surface to-transparent" />
         </div>
       </div>

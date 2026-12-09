@@ -12,7 +12,7 @@ function Row({ task, selected, pending, onStatus }: { task: TaskDto; selected: b
   return (
     <li
       data-testid="task-row" data-task-id={task.id} aria-busy={pending || undefined}
-      className={`t-hover relative grid min-h-11 grid-cols-[28px_80px_minmax(0,1fr)_88px_136px_24px] items-center gap-3 border-b border-line px-3 text-[13px] last:border-b-0 max-md:min-h-14 max-md:grid-cols-[36px_minmax(0,1fr)_24px] ${selected ? 'bg-accent/[0.07]' : 'hover:bg-hover'} ${pending ? 'opacity-70' : ''}`}
+      className={`t-hover px-host relative grid min-h-11 grid-cols-[28px_80px_minmax(0,1fr)_88px_136px_24px] items-center gap-3 border-b border-line px-3 text-[13px] last:border-b-0 max-md:min-h-14 max-md:grid-cols-[36px_minmax(0,1fr)_24px] ${selected ? 'bg-accent/[0.07]' : 'hover:bg-hover'} ${pending ? 'opacity-70' : ''}`}
     >
       <ChoiceMenu
         label={`Change status of ${task.key}`} choices={statusChoices} value={task.status} onChange={onStatus} disabled={pending}

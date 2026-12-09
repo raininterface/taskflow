@@ -19,7 +19,7 @@ export function TaskCardView({ task, selected, pending, onStatus, overlay }: Pro
       layoutId={overlay ? undefined : `card-${task.id}`} layout={overlay ? false : 'position'}
       transition={{ type: 'spring', stiffness: 500, damping: 40, duration: 0.18 }}
       aria-busy={pending || undefined} data-testid="task-card" data-task-id={task.id}
-      className={`t-hover group relative flex min-h-[100px] flex-col gap-2 rounded-md border bg-raised px-3 py-2.5 ${selected ? 'border-accent/70' : 'border-line hover:border-line-strong'} ${pending ? 'opacity-70' : ''}`}
+      className={`t-hover group px-host relative flex min-h-[100px] flex-col gap-2 rounded-md border bg-raised px-3 py-2.5 ${selected ? 'border-accent/70' : 'border-line hover:border-line-strong'} ${pending ? 'opacity-70' : ''}`}
     >
       <div className="flex items-center gap-2">
         <span className="font-mono text-[11px] text-fg-3">{task.key}</span>

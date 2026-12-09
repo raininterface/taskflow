@@ -23,7 +23,7 @@ function Due({ task, today }: { task: TaskDto; today: string }) {
 function TaskRow({ task, today }: { task: TaskDto; today: string }) {
   const loc = useLocation();
   return (
-    <li className="t-hover relative grid min-h-11 grid-cols-[16px_minmax(0,1fr)_auto_22px] items-center gap-3 border-b border-line px-4 py-2 text-[13px] last:border-b-0 hover:bg-hover sm:grid-cols-[16px_minmax(0,1fr)_minmax(0,160px)_64px_22px]">
+    <li className="t-hover px-host relative grid min-h-11 grid-cols-[16px_minmax(0,1fr)_auto_22px] items-center gap-3 border-b border-line px-4 py-2 text-[13px] last:border-b-0 hover:bg-hover sm:grid-cols-[16px_minmax(0,1fr)_minmax(0,160px)_64px_22px]">
       <StatusIcon status={task.status} size={14} />
       <span className="min-w-0">
         <Link to={`/tasks/${task.id}`} state={{ background: loc }} data-task-link className="block truncate rounded-xs text-fg after:absolute after:inset-0 after:content-['']">{task.title}</Link>

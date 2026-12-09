@@ -20,7 +20,7 @@ const priorityChoices: Choice<Priority>[] = PRIORITIES.map((p) => ({ value: p, t
 
 function Property({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-10 grid-cols-[104px_minmax(0,1fr)] items-center border-b border-line px-3 text-[13px] last:border-b-0 max-md:min-h-11">
+    <div className="px-host grid min-h-10 grid-cols-[104px_minmax(0,1fr)] items-center border-b border-line px-3 text-[13px] last:border-b-0 max-md:min-h-11">
       <span className="text-fg-3">{name}</span>
       <div>{children}</div>
     </div>
