@@ -1,6 +1,6 @@
 # Quality report
 
-Generated 2026-12-09T14:07:29.409Z from real artifacts — commit `2173cd7` (+uncommitted changes).
+Generated 2026-12-09T15:12:35.611Z from real artifacts — commit `79ebe77`.
 
 ## Decision: **GO**
 
