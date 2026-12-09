@@ -14,7 +14,7 @@ function Column({ status, tasks, children, onAdd }: { status: Status; tasks: Tas
   return (
     <section
       ref={setNodeRef} aria-label={STATUS_LABEL[status]} data-testid={`column-${status}`}
-      className={`t-hover flex w-[300px] shrink-0 flex-col gap-1.5 rounded-lg border p-1 ${isOver ? 'border-accent/50 bg-accent/[0.05]' : 'border-line bg-white/[0.015]'}`}
+      className={`t-hover flex min-h-[160px] w-[300px] shrink-0 flex-col gap-1.5 rounded-lg border p-1 ${isOver ? 'border-accent/50 bg-accent/[0.05]' : 'border-line bg-white/[0.015]'}`}
     >
       <header className="flex h-9 items-center gap-2 px-2.5 text-[13px] font-medium">
         <StatusIcon status={status} size={14} />{STATUS_LABEL[status]}
@@ -44,7 +44,7 @@ export function Board({ tasks, selectedId, pendingIds, onStatus, onAdd }: {
   return (
     <LayoutGroup>
       <DndContext sensors={sensors} onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))} onDragEnd={onEnd} onDragCancel={() => setActiveId(null)}>
-        <div data-testid="board-scroll" className="relative -mx-8 flex min-h-[420px] items-stretch gap-3 overflow-x-auto px-8 pb-2 scroll-thin max-lg:-mx-6 max-lg:px-6 max-md:-mx-4 max-md:px-4">
+        <div data-testid="board-scroll" className="relative -mx-8 flex items-start gap-3 overflow-x-auto px-8 pb-2 scroll-thin max-lg:-mx-6 max-lg:px-6 max-md:-mx-4 max-md:px-4">
           {STATUSES.map((s) => {
             const col = tasks.filter((t) => t.status === s);
             return (
