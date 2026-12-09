@@ -93,6 +93,10 @@ button:disabled { cursor: not-allowed; }
 .t-press { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 160ms var(--ease-out); }
 .t-press:active:not(:disabled) { transform: scale(0.97); }
 
+/* Board page: the board itself is the scroll area (both axes), so its scrollbars sit on the panel edges and the
+   page chrome (title, filters) stays put. The main area stops scrolling and gives up its scrollbar gutter. */
+main:has([data-board]) { overflow: hidden; scrollbar-gutter: auto; }
+
 /* ---------- Pixel glyph micro-animation ---------- */
 /* Plays once, only when a status/priority really changes (occasional action, purpose: state indication).
    No hover or load animation: those fire dozens of times a day. Cells share one 260ms window (--d is set per cell),

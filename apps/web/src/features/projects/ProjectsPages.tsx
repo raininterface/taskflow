@@ -103,7 +103,7 @@ export function ProjectPage() {
   const p = project.data;
   const isAdmin = p.role === 'ADMIN';
   return (
-    <div>
+    <div className="h-full">
       <TaskWorkspace
         projectId={p.id}
         header={

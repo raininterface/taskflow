@@ -59,7 +59,7 @@ export function TaskWorkspace({ projectId, mine, header, toolbarExtra }: { proje
   const onAdd = (status: Status) => composer.open({ projectId, status });
 
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-col">
       <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-3">
         <div className="min-w-0 flex-1">{header}</div>
         {toolbarExtra}
@@ -72,7 +72,7 @@ export function TaskWorkspace({ projectId, mine, header, toolbarExtra }: { proje
       {tasks.isPending ? (
         <div role="status" aria-label="Loading tasks">
           {f.view === 'board'
-            ? <div className="flex gap-3 overflow-hidden">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[320px] w-[300px] shrink-0 rounded-lg" />)}</div>
+            ? <div data-board className="flex gap-3 overflow-hidden">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[320px] w-[300px] shrink-0 rounded-lg" />)}</div>
             : <div className="overflow-hidden rounded-md border border-line">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="flex h-11 items-center gap-3 border-b border-line px-3 last:border-b-0"><Skeleton className="size-4" /><Skeleton className="h-3 w-1/3" /></div>)}</div>}
         </div>
       ) : tasks.isError ? (
@@ -90,6 +90,6 @@ export function TaskWorkspace({ projectId, mine, header, toolbarExtra }: { proje
       ) : (
         <TaskList tasks={items} selectedId={selectedId} pendingIds={pending} onStatus={changeStatus} onAdd={onAdd} />
       )}
-    </>
+    </div>
   );
 }
