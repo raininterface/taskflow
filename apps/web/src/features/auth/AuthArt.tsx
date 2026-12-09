@@ -34,7 +34,7 @@ const FLOWER_ROWS: string[] = Array.from({ length: ASCII_H }, (_, i) => {
 /** Big monochrome ASCII flower. A soft brightness wave rises along the stem, one row after the other. */
 export function AsciiFlower({ className = '' }: { className?: string }) {
   return (
-    <pre aria-hidden="true" className={`pointer-events-none select-none font-mono text-[11px] leading-[11px] text-fg-3 ${className}`}>
+    <pre aria-hidden="true" className={`pointer-events-none select-none font-mono text-[11px] leading-[11px] text-fg-2 ${className}`}>
       {FLOWER_ROWS.map((row, i) => (
         <span key={i} className="ascii-row block" style={{ '--r': ASCII_H - 1 - i } as CSSProperties}>{row || ' '}</span>
       ))}

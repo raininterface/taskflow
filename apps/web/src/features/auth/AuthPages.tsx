@@ -33,7 +33,7 @@ function AuthLayout({ title, subtitle, children, footer }: { title: string; subt
             <p className="text-xl font-semibold leading-snug tracking-tight">One shared board for your team.</p>
             <p className="mt-2 text-[13px] text-fg-2">See what to do, who does it and by when. Move tasks from Backlog to Done, and catch what is overdue before it slips.</p>
           </div>
-          <AsciiFlower className="absolute -top-2 right-4 !text-[14px] !leading-[14px] opacity-80" />
+          <AsciiFlower className="absolute -top-2 right-4 !text-[14px] !leading-[14px]" />
           <div className="absolute left-12 top-[330px]"><AppWindow /></div>
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-surface to-transparent" />
         </div>
