@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, matchPath, useLocation, useNavigate } fro
 import type { Location } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
-  ChevronRight, ChevronsUpDown, FolderKanban, House, ListTodo, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search,
+  ChevronLeft, ChevronRight, ChevronsUpDown, FolderKanban, House, ListTodo, LogOut, Menu, Plus, Search,
   Settings as SettingsIcon, SquareCheck, Users, X,
 } from 'lucide-react';
 import { Brand, ProjectMarker } from '../components/pixel.tsx';
@@ -230,18 +230,22 @@ export function Shell() {
           <aside aria-label="Sidebar" inert={!open} className="sidebar-inner h-full">
             <SidebarContent
               onSearch={openSearch}
-              headerAction={<IconButton label="Collapse sidebar" shortcut={`${MOD}B`} onClick={() => toggleSidebar(false)} className="text-fg-3"><PanelLeftClose size={16} /></IconButton>}
+              headerAction={null}
             />
           </aside>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col md:pt-2">
+        <div className="relative flex min-w-0 flex-1 flex-col md:pt-2">
+          {/* Minimal edge handle on the seam between sidebar and panel: it rides with the panel's left edge. */}
+          <IconButton
+            label={open ? 'Collapse sidebar' : 'Expand sidebar'} shortcut={`${MOD}B`} onClick={() => toggleSidebar(false)}
+            className="absolute left-0 top-5 z-30 !size-6 -translate-x-1/2 !rounded-full border-line-strong bg-surface text-fg-3 hover:text-fg max-md:hidden"
+          >
+            <ChevronLeft size={14} aria-hidden="true" className={`transition-transform duration-[280ms] ease-[var(--ease-in-out)] [[data-instant]_&]:transition-none ${open ? '' : 'rotate-180'}`} />
+          </IconButton>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface md:rounded-tl-lg md:border-l md:border-t md:border-line">
             <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4 max-md:h-14 max-md:px-2">
               <IconButton ref={drawerOpenerRef} label="Open navigation" className="md:hidden" onClick={() => setDrawerOpen(true)}><Menu size={18} /></IconButton>
-              <div className="sb-toggle-slot shrink-0 max-md:hidden" inert={open}>
-                <IconButton label="Expand sidebar" shortcut={`${MOD}B`} onClick={() => toggleSidebar(false)}><PanelLeftOpen size={16} /></IconButton>
-              </div>
               <Breadcrumb pathname={pagePath} />
               <div className="grow" />
               <IconButton label="Search" className="md:hidden" onClick={() => setPaletteOpen(true)}><Search size={18} /></IconButton>

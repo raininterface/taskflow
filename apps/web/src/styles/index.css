@@ -116,8 +116,7 @@ main:has([data-board]) { overflow: hidden; scrollbar-gutter: auto; }
 
 /* ---------- Shell: sidebar collapse ---------- */
 /* One gesture, one timing family. The slot animates its width (the panel beside it follows); the 240px inner column
-   never reflows, it only slides and fades, so labels never squash. The topbar "expand" button grows from 0 in the same
-   transition, so the breadcrumb glides instead of jumping. Everything is a CSS transition: reversing mid-flight turns
+   never reflows, it only slides and fades, so labels never squash. The toggle is an edge handle riding on the panel's left edge, so nothing jumps. Everything is a CSS transition: reversing mid-flight turns
    around from the current value. On the way out the content fades first, on the way in it fades slightly after the
    slot starts opening. Keyboard toggles set data-instant: no animation at all. */
 .sidebar-slot { width: var(--sidebar-w); transition: width 280ms var(--ease-in-out); }
@@ -125,14 +124,12 @@ main:has([data-board]) { overflow: hidden; scrollbar-gutter: auto; }
   width: var(--sidebar-w);
   transition: transform 280ms var(--ease-in-out), opacity 200ms var(--ease-out) 60ms, visibility 0s linear 0s;
 }
-[data-sidebar='closed'] .sidebar-slot { width: 8px; }
+[data-sidebar='closed'] .sidebar-slot { width: 16px; }
 [data-sidebar='closed'] .sidebar-inner {
   transform: translateX(-24px); opacity: 0; visibility: hidden;
   transition: transform 280ms var(--ease-in-out), opacity 140ms var(--ease-out), visibility 0s linear 280ms;
 }
-.sb-toggle-slot { width: 32px; margin-right: 0; opacity: 1; overflow: hidden; transition: width 280ms var(--ease-in-out), margin-right 280ms var(--ease-in-out), opacity 200ms var(--ease-out) 60ms; }
-[data-sidebar='open'] .sb-toggle-slot { width: 0; margin-right: -8px; opacity: 0; transition: width 280ms var(--ease-in-out), margin-right 280ms var(--ease-in-out), opacity 120ms var(--ease-out); }
-[data-instant] .sidebar-slot, [data-instant] .sidebar-inner, [data-instant] .sb-toggle-slot { transition: none; }
+[data-instant] .sidebar-slot, [data-instant] .sidebar-inner { transition: none; }
 
 /* ---------- Floating layers: interruptible transitions ---------- */
 /*
@@ -197,7 +194,7 @@ main:has([data-board]) { overflow: hidden; scrollbar-gutter: auto; }
     .drawer-left[data-state='open'], .drawer-right[data-state='open'], .panel-in, .toast { opacity: 0; transform: none; }
   }
   /* Sidebar: no sliding, no width animation; it simply appears/disappears. */
-  .sidebar-slot, .sidebar-inner, .sb-toggle-slot, [data-sidebar='closed'] .sidebar-slot, [data-sidebar='closed'] .sidebar-inner { transition: none; transform: none; }
+  .sidebar-slot, .sidebar-inner, [data-sidebar='closed'] .sidebar-slot, [data-sidebar='closed'] .sidebar-inner { transition: none; transform: none; }
   .t-press:active:not(:disabled) { transform: none; }
   .loader-px { animation: none; }
 }
