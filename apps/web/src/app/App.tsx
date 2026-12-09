@@ -21,7 +21,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
-      <Tooltip.Provider delayDuration={300}>
+      <Tooltip.Provider delayDuration={300} skipDelayDuration={400}>
         <ToastProvider>
           <BrowserRouter>
             <Routes>

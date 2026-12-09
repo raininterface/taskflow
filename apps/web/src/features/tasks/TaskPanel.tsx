@@ -172,10 +172,11 @@ function PanelBody({ task, onClose }: { task: TaskDto; onClose: () => void }) {
 export function TaskPanel({ taskId, background, inline }: { taskId: string; background?: Location; inline: boolean }) {
   const nav = useNavigate();
   const task = useTask(taskId);
+  // Restore focus to the card/row that opened the panel.
+  const focusOpener = () => document.querySelector<HTMLElement>(`[data-task-id="${taskId}"] [data-task-link]`)?.focus();
   const close = () => {
     nav(background ? `${background.pathname}${background.search}` : '/tasks', { replace: false });
-    // Restore focus to the card/row that opened the panel.
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-task-id="${taskId}"] [data-task-link]`)?.focus());
+    if (inline) requestAnimationFrame(focusOpener);
   };
   const body = task.isPending ? <div className="p-5"><Skeleton className="mb-3 h-6 w-2/3" /><Skeleton className="h-32" /></div>
     : task.isError ? <div className="p-5"><ErrorState message={errorMessage(task.error)} onRetry={() => void task.refetch()} /><div className="text-center"><Button onClick={close}>Close</Button></div></div>
@@ -195,7 +196,7 @@ export function TaskPanel({ taskId, background, inline }: { taskId: string; back
     <Dialog.Root open onOpenChange={(o) => { if (!o) close(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay-anim fixed inset-0 z-40 bg-black/50" />
-        <Dialog.Content data-testid="task-panel" aria-describedby={undefined} className="drawer-anim fixed inset-y-0 right-0 z-50 flex w-[480px] max-w-full flex-col border-l border-line-strong bg-surface shadow-2xl max-md:w-full">
+        <Dialog.Content data-testid="task-panel" aria-describedby={undefined} onCloseAutoFocus={(e) => { e.preventDefault(); focusOpener(); }} className="drawer-anim fixed inset-y-0 right-0 z-50 flex w-[480px] max-w-full flex-col border-l border-line-strong bg-surface shadow-2xl max-md:w-full">
           <Dialog.Title className="sr-only">Task detail</Dialog.Title>
           {body}
         </Dialog.Content>

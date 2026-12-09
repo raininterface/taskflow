@@ -49,15 +49,18 @@ button:disabled { cursor: not-allowed; }
 
 @keyframes pop-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pop-out { to { opacity: 0; transform: translateY(2px); } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.97); } }
 @keyframes slide-in-right { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes palette-in { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
+/* Popovers/menus scale from their trigger; exits are faster than entries and use ease-out. */
+.menu-anim { transform-origin: var(--radix-popper-transform-origin, center); }
 [data-state='open'].menu-anim { animation: pop-in 140ms var(--ease-out); }
-[data-state='closed'].menu-anim { animation: pop-out 100ms ease-in forwards; }
+[data-state='closed'].menu-anim { animation: pop-out 90ms var(--ease-out) forwards; }
 .overlay-anim[data-state='open'] { animation: fade-in 170ms ease-out; }
-.palette-anim[data-state='open'] { animation: palette-in 170ms var(--ease-out); }
+/* Command palette: keyboard-driven, used constantly -> no open animation. */
+.palette-anim { animation: none; }
 .drawer-anim[data-state='open'] { animation: slide-in-right 220ms var(--ease-out); }
 .panel-in { animation: slide-in-right 220ms var(--ease-out); }
 .loader-px { animation: blink 1s ease-in-out infinite; }

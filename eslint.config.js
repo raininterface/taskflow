@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import reactHooks from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
   { ignores: ['**/dist/**', '**/node_modules/**', '**/generated/**', 'reports/**', 'playwright-report/**', 'test-results/**', '**/*.config.ts'] },
@@ -13,5 +14,10 @@ export default tseslint.config(
       '@typescript-eslint/no-namespace': 'off',
       'no-console': ['warn', { allow: ['error', 'warn', 'log'] }],
     },
+  },
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn' },
   },
 );
